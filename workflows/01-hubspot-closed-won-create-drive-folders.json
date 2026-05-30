@@ -1,0 +1,1083 @@
+{
+  "name": "Contract: Hubspot 'Closed Won'> Create Drive Folders",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "deal",
+        "operation": "get",
+        "dealId": {
+          "__rl": true,
+          "value": "={{ $json.body[0].objectId }}",
+          "mode": "id"
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        -144
+      ],
+      "id": "bb2316cb-6020-4cd8-ba0f-98a2ff6129ae",
+      "name": "Get a deal",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "joaHbtNvjFSMinYy",
+          "name": "HubSpot account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6017ea21-b152-4b11-96c2-87e809f2ed48",
+              "leftValue": "={{ $json.body[0].propertyValue }}",
+              "rightValue": "closedwon",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        -16
+      ],
+      "id": "284d1e23-2b79-4e9b-a546-adfb54a21924",
+      "name": "If Closed Won"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hubspot-deal-closed-won",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        -16
+      ],
+      "id": "aeacc5ca-9344-4434-979e-7724fd189367",
+      "name": "Webhook Deal Changed",
+      "webhookId": "9e697d05-c1aa-44a2-ab25-abc5e372aa59"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/deals/{{ $('Get a deal').item.json.dealId }}/associations/line_items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1584,
+        -16
+      ],
+      "id": "d3f86855-828e-40b4-9694-20ab8508c26d",
+      "name": "Get HubSpot Deal Line Items",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        -16
+      ],
+      "id": "8fc70a17-6e21-4d00-9648-66ec2466bce3",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/line_items/{{ $json.id }}?properties=name,hs_sku,quantity,price,description",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2080,
+        -16
+      ],
+      "id": "b0aca645-0333-4042-a3f5-305c6e959152",
+      "name": "Get Deal Line Items Details",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const packages = $input.all().map(item => item.json.properties.name);\nconst descriptions = $input.all().map(item => item.json.properties.description);\n\nreturn [{\n  json: {\n    packages,\n    packageList: packages.join(\", \"),\n    descriptions: descriptions.join(\", \"),\n    totalPrice: $input.all().reduce((sum, item) => sum + parseFloat(item.json.properties.price), 0)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        -16
+      ],
+      "id": "d86f4570-8f7e-4926-ba49-2a0a4146f668",
+      "name": "Deal Packages"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/deals/{{ $('Get a deal').first().json.dealId }}/associations/contacts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        640,
+        -144
+      ],
+      "id": "11fba1c3-523e-43bd-8f21-cb8dcd38b130",
+      "name": "Get Deal Contact Association",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $json.results[0].id }}?properties=firstname,lastname,email,company",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        896,
+        -144
+      ],
+      "id": "839aca34-e59b-4af0-a6dc-c556070daf10",
+      "name": "Get Contact Details",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $json.properties.firstname }} {{ $json.properties.lastname }}",
+        "driveId": {
+          "__rl": true,
+          "value": "YOUR_SHARED_DRIVE_ID",
+          "mode": "list",
+          "cachedResultName": "YourAgency Shared Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_SHARED_DRIVE_ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        -144
+      ],
+      "id": "0482bf3e-46f0-4f76-bfd9-a01dc3a97914",
+      "name": "Create folder1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pCXN61UJpiBih4wP",
+          "name": "Google Drive ai@youragency.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const contactFolderId = $input.first().json.id;\nconst staticData = $getWorkflowStaticData('global');\nstaticData.folderIdMap = {};\nstaticData.rootFolderId = contactFolderId;\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        -144
+      ],
+      "id": "8b581d2a-c232-4a99-83a6-acce39d7966b",
+      "name": "Store Root ID"
+    },
+    {
+      "parameters": {
+        "jsCode": "const onboarding = $input.all().find(i => i.json.name === \"Onboarding\");\nreturn [{ json: { \n  id: onboarding.json.id,\n  dealId: $('Get a deal').first().json.dealId\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3312,
+        -128
+      ],
+      "id": "5092739d-6a5a-4405-9589-d8c5aabb69a5",
+      "name": "Get Onboarding ID"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/deals/{{ $('Get Onboarding ID').item.json.dealId }}/associations/quotes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4064,
+        32
+      ],
+      "id": "2055c9da-3d21-4a9b-af92-76e9188337d2",
+      "name": "Get Deal Contact Association Quotes ID and Type",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const quoteIds = $input.first().json.results.map(r => ({ id: r.id }));\nreturn [{\n  json: {\n    inputs: quoteIds,\n    properties: [\"hs_title\", \"hs_status\", \"hs_pdf_download_link\", \"hs_quote_link\", \"hs_esign_status\"]\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        32
+      ],
+      "id": "526ed0fd-8aec-46f2-a614-a5c78655f1c4",
+      "name": "Make JSON body for Quotes Properites"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.pdfDownloadLink }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        5136,
+        32
+      ],
+      "id": "35b57af5-4c08-49f6-a54f-87f013050ffe",
+      "name": "Download Contract PDF"
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.title }}",
+        "driveId": {
+          "__rl": true,
+          "value": "YOUR_SHARED_DRIVE_ID",
+          "mode": "list",
+          "cachedResultName": "YourAgency Shared Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_SHARED_DRIVE_ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Get Onboarding ID').first().json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5408,
+        32
+      ],
+      "id": "2046d6d4-b313-4ba8-b5e1-b6a2a931c6c8",
+      "name": "Upload Contract to Onboarding Folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pCXN61UJpiBih4wP",
+          "name": "Google Drive ai@youragency.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "space": "YOUR_CLICKUP_SPACE_ID",
+        "folderless": true,
+        "list": "YOUR_CLICKUP_ALL_CLIENTS_LIST_ID",
+        "name": "=Client name",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        5312,
+        288
+      ],
+      "id": "65e23d36-4b19-454a-9844-9eef1824af16",
+      "name": "Create Client row in ALL CLIENTS",
+      "executeOnce": true,
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "id": "={{ $json.id }}",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        5568,
+        288
+      ],
+      "id": "9da6b57f-e319-4c60-8a4a-d20a901dd3fa",
+      "name": "Update a task",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Notes\n\n1. When Deal state -> Closed Won\n2. Create Drive folder for Client (by Contact name)\n3. Get HubSpot Deal Line Items and extract Deal Packages (Services)\n4. Based on Packages Decide which folders are to be made\n5. Make Parent folders\n6. Make Children Sub-folders\n7. Extract and download PDFs of Contracts from Deal\n8. Put PDF Contracts in Onboarding folder\n9. Call next flow to create Folders for Client in ClickUp",
+        "height": 464,
+        "width": 928
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -800
+      ],
+      "id": "a79eb666-c32b-4845-9e3d-9ba49693a489",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const deal = $('Get a deal').first().json.properties;\nconst packages = $('Deal Packages').first().json.packages;\nconst dealName = deal.dealname.value;\n\nconst packageServiceMap = {\n  \"Scale Package\": [\"PPC Onboarding\", \"SEO Onboarding\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Growth Package\": [\"PPC Onboarding\", \"SEO Onboarding\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Local Package\": [\"PPC Onboarding\", \"SEO Onboarding\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Ignite Package\": [\"SEO Onboarding\", \"Web Onboarding\", \"CSM Onboarding\"],\n  \"Platinum SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Gold SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Silver SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Bronze SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Local SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Google Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Google Local Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Bing Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Facebook Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Web Development\": [\"Web Onboarding\", \"CSM Onboarding\"],\n  \"Social Media\": [\"Content Onboarding\"],\n  \"Lead Insight\": [\"Lead Insights Onboarding\", \"CSM Onboarding\"],\n};\n\nconst serviceCategory = [...new Set(packages.flatMap(pkg => packageServiceMap[pkg] || []))];\n\nconst folderTree = [\n  // Always created\n  { name: \"Brand Assets\", parent: null, condition: null },\n  { name: \"Media Gallery\", parent: null, condition: null },\n  { name: \"Onboarding\", parent: null, condition: null },\n  { name: \"Documents\", parent: \"Onboarding\", condition: null },\n\n  // Lead Insight — if signed up\n  { name: \"Lead Insight\", parent: null, condition: \"Lead Insights Onboarding\" },\n\n  // Paid Ads — if signed up, all subfolders included\n  { name: \"Paid Ads\", parent: null, condition: \"PPC Onboarding\" },\n  { name: \"Creatives\", parent: \"Paid Ads\", condition: \"PPC Onboarding\" },\n  { name: \"Reports\", parent: \"Paid Ads\", condition: \"PPC Onboarding\" },\n  { name: \"Research\", parent: \"Paid Ads\", condition: \"PPC Onboarding\" },\n\n  // SEO — if signed up, all subfolders included\n  { name: \"SEO\", parent: null, condition: \"SEO Onboarding\" },\n  { name: \"Reports\", parent: \"SEO\", condition: \"SEO Onboarding\" },\n  { name: \"Research\", parent: \"SEO\", condition: \"SEO Onboarding\" },\n\n  // Social Media — if signed up, all subfolders included\n  { name: \"Social Media\", parent: null, condition: \"Content Onboarding\" },\n  { name: \"Content Calendars\", parent: \"Social Media\", condition: \"Content Onboarding\" },\n  { name: \"Statics\", parent: \"Social Media\", condition: \"Content Onboarding\" },\n  { name: \"Archive\", parent: \"Statics\", condition: \"Content Onboarding\" },\n  { name: \"Videos\", parent: \"Social Media\", condition: \"Content Onboarding\" },\n  { name: \"Archive\", parent: \"Videos\", condition: \"Content Onboarding\" },\n\n  // Web — if signed up\n  { name: \"Web\", parent: null, condition: \"Web Onboarding\" },\n];\n\nconst foldersToCreate = folderTree.filter(f =>\n  f.condition === null || serviceCategory.includes(f.condition)\n);\n\nconst contact = $('Get Contact Details').first().json;\nconst contactName = `${contact.properties.firstname} ${contact.properties.lastname}`;\n\nreturn foldersToCreate.map((f, index) => ({\n  json: {\n    index,\n    folderName: f.name,\n    parentRef: f.parent,\n    selfKey: f.parent ? `${f.parent}/${f.name}` : f.name,\n    dealName,\n    sharedDriveId: \"YOUR_SHARED_DRIVE_ID\",\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        -128
+      ],
+      "id": "91e52d18-7b9d-4de3-9d0e-fb8ea028a1c2",
+      "name": "Extract Folders to Make in Google Drive"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/quotes/batch/read",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($input.first().json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4608,
+        32
+      ],
+      "id": "10b0dbed-01bc-4a6b-ac25-c1f62f855d3f",
+      "name": "Get Deal Contract Batch",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const quotes = $input.first().json.results;\n\nreturn quotes.map(q => ({\n  json: {\n    quoteId: q.id,\n    title: q.properties.hs_title,\n    pdfDownloadLink: q.properties.hs_pdf_download_link,\n    status: q.properties.hs_status,\n    esignStatus: q.properties.hs_esign_status || null,\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4864,
+        32
+      ],
+      "id": "45712ea5-3237-446d-95f8-f1d54a72332b",
+      "name": "Get Quotes and Contract PDF link"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $json.folderName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "YOUR_SHARED_DRIVE_ID",
+          "mode": "list",
+          "cachedResultName": "YourAgency Shared Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_SHARED_DRIVE_ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Store Root ID').first().json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3088,
+        -128
+      ],
+      "id": "257ac25a-0f0f-4689-8d19-98785b4580e3",
+      "name": "Create Parent Folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pCXN61UJpiBih4wP",
+          "name": "Google Drive ai@youragency.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nconst children = staticData.childFolders;\n\n// Reference the parent creation node by exact name\nconst createdParents = $('Create Parent Folders').all().map(i => i.json);\n\nconst parentIdMap = {};\nfor (const p of createdParents) {\n  parentIdMap[p.name] = p.id;\n}\n\nreturn children.map(child => ({\n  json: {\n    ...child,\n    parentFolderId: parentIdMap[child.parentRef],\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3536,
+        -128
+      ],
+      "id": "7feda3fc-8dba-40aa-8d3c-55d1e2225eae",
+      "name": "Resolve Children Parents"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst parents = items.filter(i => i.parentRef === null);\nconst children = items.filter(i => i.parentRef !== null);\n\nconst staticData = $getWorkflowStaticData('global');\nstaticData.childFolders = children;\n\nreturn parents.map(p => ({ json: p }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2848,
+        -128
+      ],
+      "id": "a7c84e68-fbfe-4b3d-9ff8-8e2019b12cc5",
+      "name": "Split into parents and children"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $json.folderName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "YOUR_SHARED_DRIVE_ID",
+          "mode": "list",
+          "cachedResultName": "YourAgency Shared Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_SHARED_DRIVE_ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $json.parentFolderId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3808,
+        -128
+      ],
+      "id": "63c0c6ee-df99-4b11-89b1-030e9244bc15",
+      "name": "Create Sub-folders1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pCXN61UJpiBih4wP",
+          "name": "Google Drive ai@youragency.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst deal = $('Get a deal').first().json.properties;\nconst packages = $('Deal Packages').first().json.packages;\nconst contactName = $('Get Contact Details').first().json.properties;\n\n// Then use directly without .value:\ncontactName.firstname   // \"Aleksandra\"\ncontactName.lastname    // \"Cugalj\"\n\n// Line item -> ClickUp field ID + YES option ID mapping\nconst serviceFieldMap = {\n  // From packages \"includes\" services\n  \"Google Ads\": { fieldId: \"30909483-4f9b-4dc6-94d5-0295e5593430\", yesId: \"6a6a6b90-35d4-42cc-b519-6dad24a4a5cb\" },\n  \"Google Local Ads\": { fieldId: \"1632e6ae-6d84-45d0-a5c7-2a64dda897b2\", yesId: \"9fe66b6f-12df-483a-9d08-67a135db7944\" },\n  \"Bing Ads\": { fieldId: \"942909dc-ff6f-447c-93c6-1390a38b5c00\", yesId: \"46c366b2-9b5f-49a1-9c0a-47c0a3c36435\" },\n  \"Facebook Ads\": { fieldId: \"a5b9d615-7a72-4cef-baeb-cecd268861a5\", yesId: \"2a3d91c7-5b1d-4e96-abf3-20d7a8954f04\" },\n  \"Lead Insight\": { fieldId: \"95b9ea51-e36a-44e1-8022-94ba3a0ecb80\", yesId: \"fe0cf490-8f33-4fb2-a164-9f7f118ea4a3\" },\n  \"Social Media\": { fieldId: \"6e2c690f-3801-4b7b-835e-7bc85fb48e01\", yesId: null }, // needs tier mapping\n  \"Web Development\": { fieldId: \"6afb5983-737e-412d-8fa9-13ac1d454995\", yesId: \"5fbae125-df15-4967-98bc-4f8772d17666\" },\n  \"Web Hosting\": { fieldId: \"4f8e28a3-d780-4954-a8c8-3dd044b1d604\", yesId: \"53dd6c32-d65f-420c-8edd-715e4a176386\" },\n};\n\n// Package -> included services\nconst packageIncludes = {\n  \"Scale Package\": [\"Google Ads\", \"Google Local Ads\", \"Bing Ads\", \"Facebook Ads\", \"Lead Insight\"],\n  \"Growth Package\": [\"Google Ads\", \"Google Local Ads\", \"Lead Insight\"],\n  \"Local Package\": [\"Google Local Ads\", \"Lead Insight\"],\n  \"Ignite Package\": [],\n};\n\n// SEO tier mapping -> field 6c34a785 with tier-specific option\nconst seoTierMap = {\n  \"Platinum SEO\": \"5b6ca6d6-0ca0-4ef1-85fb-c923c713bab9\",\n  \"Gold SEO\": \"2525b97a-89cd-46b1-b79b-402936c131c4\",\n  \"Silver SEO\": \"596abac4-3220-436b-bc68-c5d40d95bc48\",\n  \"Bronze SEO\": \"4b036acf-a629-4606-b3f9-a6ac75e44fc6\",\n  \"Local SEO\": \"69b31ee3-6940-494e-b11d-c91dc32ecb84\",\n};\n\n// Resolve all active services from packages + standalone items\nconst activeServices = new Set();\nfor (const pkg of packages) {\n  if (packageIncludes[pkg]) {\n    packageIncludes[pkg].forEach(s => activeServices.add(s));\n  }\n  // Standalone products are the package name itself\n  if (serviceFieldMap[pkg]) {\n    activeServices.add(pkg);\n  }\n}\n\n// Build custom fields array\nconst customFields = [];\n\n// Name\ncustomFields.push({\n  id: \"dc85827a-9ffe-4c9f-acc3-2914a3c60119\",\nvalue: `${contactName.firstname} ${contactName.lastname}`,\n\n});\n\n// HubSpot Deal ID\ncustomFields.push({\n  id: \"f8759d85-3c0c-448e-a413-9fb090b63a16\",\n  value: deal.hs_object_id.value,\n});\n\n// Contract Start Date\ncustomFields.push({\n  id: \"f977e785-4a97-4f17-8420-d28af1b40e62\",\n  value: Number(deal.closedate.value),\n});\n\n// Fixed Fee\ncustomFields.push({\n  id: \"1e885afb-ba62-4dcd-a273-cbb1c6867c86\",\n  value: Number(deal.amount.value),\n});\n\n// Service dropdowns -> YES\nfor (const service of activeServices) {\n  const mapping = serviceFieldMap[service];\n  if (mapping && mapping.yesId) {\n    customFields.push({\n      id: mapping.fieldId,\n      value: mapping.yesId,\n    });\n  }\n}\n\n// SEO tier\nfor (const pkg of packages) {\n  if (seoTierMap[pkg]) {\n    customFields.push({\n      id: \"6c34a785-b388-4ed3-8cb9-31c2f2d11fbf\",\n      value: seoTierMap[pkg],\n    });\n    break; // only one SEO tier\n  }\n  // Packages include SEO tiers too\n  if (pkg === \"Scale Package\" || pkg === \"Growth Package\") {\n    // Scale/Growth include Gold/Silver SEO respectively\n    const tier = pkg === \"Scale Package\" ? \"Gold SEO\" : \"Silver SEO\";\n    customFields.push({\n      id: \"6c34a785-b388-4ed3-8cb9-31c2f2d11fbf\",\n      value: seoTierMap[tier],\n    });\n    break;\n  }\n  if (pkg === \"Local Package\") {\n    customFields.push({\n      id: \"6c34a785-b388-4ed3-8cb9-31c2f2d11fbf\",\n      value: seoTierMap[\"Local SEO\"],\n    });\n    break;\n  }\n  if (pkg === \"Ignite Package\") {\n    customFields.push({\n      id: \"6c34a785-b388-4ed3-8cb9-31c2f2d11fbf\",\n      value: seoTierMap[\"Bronze SEO\"],\n    });\n    break;\n  }\n}\n\nreturn [{\n  json: {\nvalue: `${contactName.firstname} ${contactName.lastname}`,\n    customFields,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5008,
+        288
+      ],
+      "id": "b8308140-c626-4b19-9524-1e44a0ada0c9",
+      "name": "ALL CLIENTS table set information"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "TaYjs2Bgb4Yce9IJ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/TaYjs2Bgb4Yce9IJ",
+          "cachedResultName": "Client Onboarding — Create Templated Clickup Folder"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "HubSpotID": "={{ $('Get a deal').first().json.dealId.toString() }}"
+          },
+          "matchingColumns": [
+            "onboardingDriveID"
+          ],
+          "schema": [
+            {
+              "id": "HubSpotID",
+              "displayName": "HubSpotID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        5680,
+        32
+      ],
+      "id": "e860ed45-8415-40ad-a1ce-36572eddafcd",
+      "name": "Call 'Create Templated Clickup Folder'",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "content": "---\n\n## 📍 Snippet 1 — Trigger & Guard (place near `Webhook Deal Changed` + `If Closed Won`)\n\n```markdown\n## 🚀 Trigger — HubSpot Closed Won\n\n**Source:** HubSpot webhook on `deal.propertyChange` (dealstage)\n**Path:** `/webhook/hubspot-client`\n\n**Guard:** proceed only when `propertyValue === \"closedwon\"`.\nAll other stage changes are dropped.\n\n⚠️ HubSpot sends events as an array (`body[0]`). Only the first\nevent is processed — not batch-safe yet.\n```\n\n---\n\n## 📍 Snippet 2 — Client Root Folder (place near `Create folder1` + `Store Root ID`)\n\n```markdown\n## 📁 Create Client Root Folder\n\n1. Pull deal → contact → contact details\n2. Create Drive folder `First Last` in Shared Drive `YourAgency Shared Drive`\n3. Save the new folder ID into workflow static data\n   (`$getWorkflowStaticData('global').rootFolderId`)\n   so all downstream subfolders use it as parent.\n```\n\n---\n\n## 📍 Snippet 3 — Packages & Line Items (place near `Deal Packages`)\n\n```markdown\n## 🛒 Resolve Deal Packages\n\nLine items → split → fetch details → aggregate into:\n- `packages[]` — product names\n- `packageList` — comma-joined string\n- `totalPrice` — sum of line item prices\n\n⚠️ Product names must match the canonical catalogue exactly\n(Scale / Growth / Local / Ignite Package, Platinum/Gold/Silver/\nBronze/Local SEO, Google/Local/Bing/Facebook Ads, Web Development,\nWeb Hosting, Social Media, Lead Insight).\nAny mismatch = folder + ClickUp field skipped silently.\n```\n\n---",
+        "height": 1088,
+        "width": 816
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -1440
+      ],
+      "id": "9c976ff1-281e-4e8c-a43c-d3edf69f6cb1",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 📍 Snippet 7 — ClickUp ALL CLIENTS Row (place near `Create Client row in ALL CLIENTS` + Code node)\n\n```markdown\n## ✅ ClickUp — ALL CLIENTS Task\n\n1. Create empty task in list `YOUR_CLICKUP_ALL_CLIENTS_LIST_ID` (ALL CLIENTS)\n2. Build `customFields[]` from deal + packages:\n   - Client Name, HubSpot Deal ID\n   - Contract Start Date (closedate), Fixed Fee (amount)\n   - YES toggle per active service\n   - SEO tier dropdown (one per client)\n3. Update the task with the built payload\n\n**SEO tier resolution:**\nScale → Gold · Growth → Silver · Local → Local SEO ·\nIgnite → Bronze · Standalone SEO → 1:1 mapping\n```\n\n---\n\n## 📍 Snippet 8 — Sub-Workflow Handoff (place near `Call 'Closed Won > Drive > Client Bible & Contract Added'`)\n\n```markdown\n## 🔗 Handoff → Sub-Workflow\n\nCalls `Client Onboarding — Closed Won > Drive > Client Bible & Contract Added`\nonce per run, passing `onboardingDriveID`.\n\nThat workflow handles the next stage\n(Client Bible placeholder, notifications, etc.).\n\n`executeOnce: true` — only one call even if multiple items exist upstream.\n```\n\n---\n\n## 📍 Snippet 9 — Client Bible Form (place near the existing Sticky Note 1)\n\n```markdown\n## 📘 Client Bible — ClickUp Form\n\nTriggered when the client submits the onboarding form in ClickUp.\n\nForm must carry either:\n- `dealId` → resolve deal name → find matching Drive folder, OR\n- Direct Drive folder link → write straight there\n\nOutput: Client Bible document generated from form answers,\nsaved to the client's root Drive folder.\n\nTODO: confirm which identifier the form will carry; lock the lookup logic.\n```\n",
+        "height": 1168,
+        "width": 816
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2592,
+        -1440
+      ],
+      "id": "3fb0ad2c-b0e1-45bb-87a7-0ce399f665cd",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 📍 Snippet 4 — Folder Rules (place near `Extract Folders to Make in Google Drive`)\n\n```markdown\n## 🗂️ Folder Tree — Package-Driven\n\nEach folder in the tree has a `condition` (service category).\nA folder is created only if its service is active on the deal.\n\n**Always created:** Brand Assets, Media Gallery, Onboarding\n(+ Documents under Onboarding)\n\n**Conditional roots:**\n- Paid Ads (+Creatives, Reports, Research) → PPC\n- SEO (+Reports, Research) → SEO\n- Social Media (+Content Calendars, Statics+Archive, Videos+Archive) → Content\n- Web → Web Onboarding\n- Lead Insight → Lead Insights\n\nServices are resolved from packages via `packageServiceMap`.\n```\n\n---\n\n## 📍 Snippet 5 — Subfolder Creation (place near `Create Sub-folders`)\n\n```markdown\n## ➕ Create Subfolders in Drive\n\nIterates the filtered folder list and creates each\nunder the client root (`Store Root ID`).\n\n⚠️ Nesting is declared in `parentRef` / `selfKey` but\ncurrently flattened — all subfolders sit directly under\nthe client root. TODO: build a parent-ID map for real nesting.\n```\n\n---\n\n## 📍 Snippet 6 — Contract PDF (place near `Download Contract PDF` + `Upload Contract to Onboarding Folder`)\n\n```markdown\n## 📄 Contract PDF → Onboarding Folder\n\n1. Get deal's associated quotes\n2. Batch-read quote properties\n   (`hs_title`, `hs_pdf_download_link`, `hs_status`, `hs_esign_status`)\n3. Download the PDF from `hs_pdf_download_link`\n4. Upload into the client's `Onboarding` subfolder,\n   filename = quote title\n\n⚠️ If the deal has no quote or the quote has no PDF link,\nthis branch is a no-op — no error.\n```\n\n---",
+        "height": 1184,
+        "width": 816
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        -1440
+      ],
+      "id": "52089236-f0e2-4b28-b5e0-783f281a03a9",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {
+    "Webhook Deal Changed": [
+      {
+        "json": {
+          "headers": {
+            "host": "client.app.n8n.cloud",
+            "user-agent": "HubSpot Connect 2.0 (http://dev.hubspot.com/) (namespace: webhooks-nio-http-client) - WebhooksExecutorDaemon-retryexecutor",
+            "content-length": "303",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "54.174.62.141",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9fc2ac19583ab296-IAD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "54.174.62.141, 162.158.78.241",
+            "x-forwarded-host": "client.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-66-7d96b7dd4b-v74x4",
+            "x-hubspot-request-timestamp": "1778853661615",
+            "x-hubspot-signature": "27851fee066c4eb1712370e2e101635c2ffae49a0c73ecd022a702f4a6be2d7a",
+            "x-hubspot-signature-v3": "jWvhUrfY2LxyBOUL+KSgp/Wdxl6b+6g3n49Qa4CpWb8=",
+            "x-hubspot-signature-version": "v1",
+            "x-hubspot-timeout-millis": "10000",
+            "x-is-trusted": "yes",
+            "x-real-ip": "54.174.62.141"
+          },
+          "params": {},
+          "query": {},
+          "body": [
+            {
+              "eventId": 9999999991,
+              "subscriptionId": 10000002,
+              "portalId": 10000001,
+              "appId": 39647483,
+              "occurredAt": 1778853650954,
+              "subscriptionType": "deal.propertyChange",
+              "attemptNumber": 2,
+              "objectId": 99999999993,
+              "propertyName": "dealstage",
+              "propertyValue": "closedwon",
+              "changeSource": "CRM_UI",
+              "sourceId": "userId:49335986"
+            }
+          ],
+          "webhookUrl": "https://client.app.n8n.cloud/webhook/hubspot-deal-closed-won",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Get Deal Contact Association Quotes ID and Type": [
+      {
+        "json": {
+          "results": [
+            {
+              "id": "99999999992",
+              "type": "deal_to_quote"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "results": [
+            {
+              "id": "99999999992",
+              "type": "deal_to_quote"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "results": [
+            {
+              "id": "99999999992",
+              "type": "deal_to_quote"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "results": [
+            {
+              "id": "99999999992",
+              "type": "deal_to_quote"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "results": [
+            {
+              "id": "99999999992",
+              "type": "deal_to_quote"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 4
+        }
+      },
+      {
+        "json": {
+          "results": [
+            {
+              "id": "99999999992",
+              "type": "deal_to_quote"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 5
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Get a deal": {
+      "main": [
+        [
+          {
+            "node": "Get Deal Contact Association",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Closed Won": {
+      "main": [
+        [
+          {
+            "node": "Get a deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Deal Changed": {
+      "main": [
+        [
+          {
+            "node": "If Closed Won",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get HubSpot Deal Line Items": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Get Deal Line Items Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Deal Line Items Details": {
+      "main": [
+        [
+          {
+            "node": "Deal Packages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deal Packages": {
+      "main": [
+        [
+          {
+            "node": "Extract Folders to Make in Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Deal Contact Association": {
+      "main": [
+        [
+          {
+            "node": "Get Contact Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact Details": {
+      "main": [
+        [
+          {
+            "node": "Create folder1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create folder1": {
+      "main": [
+        [
+          {
+            "node": "Store Root ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Root ID": {
+      "main": [
+        [
+          {
+            "node": "Get HubSpot Deal Line Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Onboarding ID": {
+      "main": [
+        [
+          {
+            "node": "Resolve Children Parents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Deal Contact Association Quotes ID and Type": {
+      "main": [
+        [
+          {
+            "node": "Make JSON body for Quotes Properites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make JSON body for Quotes Properites": {
+      "main": [
+        [
+          {
+            "node": "Get Deal Contract Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Contract PDF": {
+      "main": [
+        [
+          {
+            "node": "Upload Contract to Onboarding Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Contract to Onboarding Folder": {
+      "main": [
+        [
+          {
+            "node": "Call 'Create Templated Clickup Folder'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Client row in ALL CLIENTS": {
+      "main": [
+        [
+          {
+            "node": "Update a task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Folders to Make in Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Split into parents and children",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Deal Contract Batch": {
+      "main": [
+        [
+          {
+            "node": "Get Quotes and Contract PDF link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Quotes and Contract PDF link": {
+      "main": [
+        [
+          {
+            "node": "Download Contract PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Parent Folders": {
+      "main": [
+        [
+          {
+            "node": "Get Onboarding ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Children Parents": {
+      "main": [
+        [
+          {
+            "node": "Create Sub-folders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split into parents and children": {
+      "main": [
+        [
+          {
+            "node": "Create Parent Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Sub-folders1": {
+      "main": [
+        [
+          {
+            "node": "Get Deal Contact Association Quotes ID and Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ALL CLIENTS table set information": {
+      "main": [
+        [
+          {
+            "node": "Create Client row in ALL CLIENTS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "PatkYLpG12i4uLZd"
+  },
+  "versionId": "ff708103-59d5-458e-85db-9a50364195bc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "78b130e80835490f5bd5c83cb9b055ec267ff7d6b4bda881c1f63079a535e891"
+  },
+  "id": "DgLNT12tphFRWarf",
+  "tags": [
+    {
+      "updatedAt": "2026-05-15T13:07:43.111Z",
+      "createdAt": "2026-05-15T13:07:43.111Z",
+      "id": "mCjWoo78NvZe8827",
+      "name": "HubSpot Trigger"
+    }
+  ]
+}

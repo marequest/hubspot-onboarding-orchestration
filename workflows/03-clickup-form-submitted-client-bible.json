@@ -1,0 +1,797 @@
+{
+  "name": "ClickUp Form Submitted",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "events": [
+          "taskCreated"
+        ],
+        "filters": {
+          "listId": "YOUR_CLICKUP_ALL_CLIENTS_LIST_ID"
+        }
+      },
+      "type": "n8n-nodes-base.clickUpTrigger",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        0
+      ],
+      "id": "19246933-82b4-4ee9-8d28-eba9a5d529ce",
+      "name": "ClickUp Trigger",
+      "webhookId": "4dfd9af0-16b2-44c3-9a75-08e0d7240c08",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "get",
+        "id": "={{ $json.task_id }}"
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        0
+      ],
+      "id": "dcd57a94-17b4-484d-b100-1c8dba6d1e58",
+      "name": "Get a task",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const task = $input.first().json;\n//const folderId = 'root';\n\n// ============== Section config ==============\nconst SECTIONS = {\n  Snapshot: {\n    type: 'list',\n    fields: {\n      'Industry':                       '552095a0-66e3-41d6-a35c-3d0a02999f8a',\n      'Time Zone':                      'bfb7664d-c1ab-49b2-b747-ea7fed845f39',\n      'Location':                       '665b293b-4c32-4d76-9c0c-63e1255f43ec',\n      'Client (master list)':           '010039e2-620b-479c-93f4-304c54042762',\n    },\n  },\n  Contact: {\n    type: 'table',\n    columns: ['Field', 'Value'],\n    fields: {\n      'Primary Email':                  '05f2419e-3879-48b5-99da-8882ce3a6024',\n      'Main Contact Email':             'a6cce530-dc9d-496d-8e6b-381dfbe9106d',\n      'Main Email':                     '693cfc9d-ce58-4e34-afba-925f9b5825d2',\n      'Secondary Contact Email':        'b52ba0d6-11d5-4ccc-bab0-d0267bdb1012',\n      'Primary Contact Phone':          '9f7e29b7-b77d-4d20-81dd-335cb6e0ff51',\n      'Preferred Contact Method':       '5821bcad-72e8-401d-9403-2a2260846e80',\n      'Contacts':                       '7230de26-6676-4915-95bc-15c10a58667f',\n      'POC':                            'a3b185fc-3ed7-4c82-a55d-deabf65ed3e4',\n    },\n  },\n  Discovery: {\n    type: 'list',\n    fields: {\n      'Where is the business right now?':                              '55d1480c-584e-49c4-a8cd-7c66fda40509',\n      \"What's working today for getting leads?\":                       '3462e046-4e1e-43f1-a9f4-611eb072eb5d',\n      'How quickly are leads getting followed up with?':               '2eb6a72c-e97e-453f-a74b-632f6cfcf167',\n      'Who answers the phone?':                                        'b7aacfcf-7310-4fde-a9ca-12fb85a1d2aa',\n      'Inspections per week (capacity)':                               'eaaf1c5c-f184-4886-aac4-082d74d9df74',\n      'Average ticket size (USD)':                                     'e8efd1eb-ab8f-4282-a80a-6d64b188888e',\n      'Highest margin service':                                        'e27795b6-590e-427b-a2bb-4d6b36e846a8',\n      'Services they WANT more of':                                    '6ea9e150-bd48-4fcd-aeff-ad455437cea4',\n      \"Jobs they DON'T want\":                                          'fb698348-649d-4f29-b906-dfb8ee19244d',\n      'If we hit the number — room to scale?':                         'c3eb78bb-53d2-4ded-9db6-052974f660fc',\n      'Monthly revenue goal from paid ads?':                           '0e9133be-1548-4f3f-a131-2174a1129626',\n      '% of budget for testing':                                       'bbd8705b-fd96-4bcf-8dfe-b56e769713ab',\n      'Preferred scaling approach':                                    '36047794-b856-44f8-ba04-01f245013ec2',\n      '90-day success definition':                                     'f3e84cc5-5571-4329-a73d-4907ee75d3a5',\n      'Services Priority':                                             '29875524-79ec-49a9-9901-bce042077a91',\n      'Lead Routing':                                                  '945e4184-1821-418e-b7d9-369a72f809a2',\n      'Access Needed':                                                 'baf07ec7-dd37-4a75-8dc7-142ac3a3c4b0',\n      'Competitor & Market Insight':                                   '5e1d8bb5-f9ef-4445-aa31-5eda1115c797',\n    },\n  },\n  'Services & Packages': {\n    type: 'table',\n    columns: ['Service', 'Status'],\n    fields: {\n      'SEO':                            '6c34a785-b388-4ed3-8cb9-31c2f2d11fbf',\n      'Google Ads':                     '30909483-4f9b-4dc6-94d5-0295e5593430',\n      'Meta Ads':                       'a7ab0b0e-f0dc-41db-a5b5-d34cfe5e8eaa',\n      'FB Ads':                         'a5b9d615-7a72-4cef-baeb-cecd268861a5',\n      'Bing Ads':                       '942909dc-ff6f-447c-93c6-1390a38b5c00',\n      'Yelp Ads':                       '66db5ca5-0ee9-405f-a533-3b893837976e',\n      'Local Service Ads':              '1632e6ae-6d84-45d0-a5c7-2a64dda897b2',\n      'GMB Optimization':               '28cccf81-aabe-46a8-9d8d-e9fc848a86a6',\n      'WhatConverts':                   '42816112-068b-4f53-96eb-bd927ba65629',\n      'Lead Audit':                     '95b9ea51-e36a-44e1-8022-94ba3a0ecb80',\n      'Social Media':                   '6e2c690f-3801-4b7b-835e-7bc85fb48e01',\n      'Web Hosting':                    '4f8e28a3-d780-4954-a8c8-3dd044b1d604',\n      'Website Management':             '6afb5983-737e-412d-8fa9-13ac1d454995',\n      'Website Maintained by Digi':     '106c37d7-5072-4599-9bd1-7efc49a5d346',\n      'Website Built by Digi':          '83fcc44f-f455-4c4d-af06-df52c9d38f1b',\n    },\n  },\n  'Access Status': {\n    type: 'table',\n    columns: ['Resource', 'Status'],\n    fields: {\n      'Domain Access':                  'd3aab5fa-a38a-4fa1-a820-c16c452123db',\n      'Website Access':                 '858a216f-898a-4721-a335-86e8293f4dfa',\n      'Hosting Access':                 'bb3c0e2f-94cb-42af-91ab-adde0cdf326a',\n      'Hosting Provider':               '9ee777cd-989c-4a80-83e6-5c195584cbd5',\n      'Google Ads Access':              '1b4955cc-076a-4760-882d-bc6d48eea9a2',\n      'Google Analytics Access':        '77f882d3-d5c6-42fd-9a2e-eeec21a7968b',\n      'Google Search Console Access':   '93fdafa2-32ca-4da3-9dd5-9b6cac4dc36d',\n      'GBP Access':                     '6fd06ab3-643f-4047-80ef-3ba2eb946e44',\n    },\n  },\n  Contract: {\n    type: 'list',\n    fields: {\n      'Contract Length':                'fe39e19d-f47b-45ef-8d0d-99abdae45a2d',\n      'Contract Start Date':            'f977e785-4a97-4f17-8420-d28af1b40e62',\n      'Monthly Retainer (USD)':         'f64c19de-6c18-46f4-907f-ec35ddfb47b1',\n      'Fixed Fee (USD)':                '1e885afb-ba62-4dcd-a273-cbb1c6867c86',\n      'HubSpot Deal ID':                'f8759d85-3c0c-448e-a413-9fb090b63a16',\n    },\n  },\n  Team: {\n    type: 'list',\n    fields: {\n      'CSM':                            '9d3efc00-413e-43ba-adff-d0b96f3d8366',\n      'Secondary CSM':                  '3232c3c3-270e-4519-825d-697de2f8480e',\n      'Ads Account Manager':            '9e43a258-80f3-4aad-adb7-c7a24afe2faf',\n      'SEO Account Manager':            'e3cb38f2-8609-4dc8-9cf6-1f19f6dd1e4d',\n      'Meeting Attendees':              '764302e7-693e-452e-b816-5eccb82299b7',\n      'Meeting Cadence':                '88ad81f7-671c-40c5-92a6-1aa4bbb07adb',\n    },\n  },\n};\n\n// ============== Helpers ==============\nconst fieldsById = Object.fromEntries((task.custom_fields || []).map(f => [f.id, f]));\nconst FOLDER_LINK_FIELD_ID = 'fa361a46-3ef5-4fc4-8075-feecaa8c263d';\nconst folderLinkField = fieldsById[FOLDER_LINK_FIELD_ID];\nconst folderLink = folderLinkField?.value || '';\n\n// Drive folder URLs look like: https://drive.google.com/drive/folders/<ID>?usp=...\n// Also handles ?usp=sharing, /u/0/folders/<ID>, and bare IDs\nconst folderIdMatch = folderLink.match(/\\/folders\\/([a-zA-Z0-9_-]+)/);\nconst folderId = folderIdMatch ? folderIdMatch[1] : folderLink.trim();\n\nif (!folderId || folderId.length < 20) {\n  throw new Error(`Could not extract folder ID from: \"${folderLink}\"`);\n}\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst fmtDate = (ts) => ts ? new Date(Number(ts)).toISOString().split('T')[0] : null;\n\n// Inline-styled muted placeholder so Google Docs honors the color on import\nconst MISSING_HTML  = '<span style=\"color: #aaa;\">/</span>';\nconst MISSING_PLAIN = '/';\nconst missing = () => ({ html: MISSING_HTML, plain: MISSING_PLAIN, missing: true });\n\nconst renderField = (field) => {\n  if (!field) return missing();\n  const { type, value, type_config } = field;\n  if (value === null || value === undefined || value === '') return missing();\n\n  switch (type) {\n    case 'drop_down': {\n      const opt = type_config?.options?.find(o => o.id === value || o.orderindex === value);\n      const name = opt?.name?.trim();\n      return name ? { html: esc(name), plain: name, missing: false } : missing();\n    }\n    case 'labels': {\n      const ids = Array.isArray(value) ? value : [value];\n      const labels = ids.map(id => type_config?.options?.find(o => o.id === id)?.label).filter(Boolean);\n      if (!labels.length) return missing();\n      const txt = labels.join(', ');\n      return { html: esc(txt), plain: txt, missing: false };\n    }\n    case 'checkbox': {\n      const yn = (value === 'true' || value === true) ? 'Yes' : 'No';\n      return { html: yn, plain: yn, missing: false };\n    }\n    case 'date': {\n      const d = fmtDate(value);\n      return d ? { html: esc(d), plain: d, missing: false } : missing();\n    }\n    case 'users': {\n      const users = Array.isArray(value) ? value : [value];\n      const names = users.map(u => u.username || u.email).filter(Boolean);\n      if (!names.length) return missing();\n      const txt = names.join(', ');\n      return { html: esc(txt), plain: txt, missing: false };\n    }\n    case 'email': {\n      const v = String(value);\n      return { html: `<a href=\"mailto:${esc(v)}\">${esc(v)}</a>`, plain: v, missing: false };\n    }\n    case 'url': {\n      const v = String(value);\n      return { html: `<a href=\"${esc(v)}\">${esc(v)}</a>`, plain: v, missing: false };\n    }\n    case 'currency': {\n      const v = `$${Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;\n      return { html: esc(v), plain: v, missing: false };\n    }\n    case 'location': {\n      const addr = value.formatted_address || (value.location ? `${value.location.lat}, ${value.location.lng}` : null);\n      return addr ? { html: esc(addr), plain: addr, missing: false } : missing();\n    }\n    case 'text':\n    case 'short_text': {\n      const cleaned = String(value).replace(/\\n+$/, '').trim();\n      if (cleaned === '' || cleaned === '-') return missing();\n      return { html: esc(cleaned).replace(/\\n/g, '<br>'), plain: cleaned, missing: false };\n    }\n    case 'number':\n      return { html: String(value), plain: String(value), missing: false };\n    default: {\n      const v = typeof value === 'object' ? JSON.stringify(value) : String(value);\n      return { html: esc(v), plain: v, missing: false };\n    }\n  }\n};\n\n// ============== Section renderers ==============\nconst htmlList = (title, fields) => {\n  const items = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(fieldsById[id]);\n    return `  <li><strong>${esc(label)}:</strong> ${r.html}</li>`;\n  });\n  return `<h2>${esc(title)}</h2>\\n<ul>\\n${items.join('\\n')}\\n</ul>`;\n};\n\nconst htmlTable = (title, columns, fields) => {\n  const rows = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(fieldsById[id]);\n    return `    <tr><td>${esc(label)}</td><td>${r.html}</td></tr>`;\n  });\n  return `<h2>${esc(title)}</h2>\n<table>\n  <thead><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>\n  <tbody>\n${rows.join('\\n')}\n  </tbody>\n</table>`;\n};\n\nconst mdList = (title, fields) => {\n  const items = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(fieldsById[id]);\n    return `- **${label}:** ${r.plain}`;\n  });\n  return `## ${title}\\n${items.join('\\n')}`;\n};\n\nconst mdTable = (title, columns, fields) => {\n  const rows = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(fieldsById[id]);\n    return `| ${label} | ${r.plain} |`;\n  });\n  return `## ${title}\\n| ${columns.join(' | ')} |\\n|${columns.map(() => '---').join('|')}|\\n${rows.join('\\n')}`;\n};\n\n// ============== Build sections ==============\nconst htmlSections = [];\nconst mdSections = [];\nfor (const [title, cfg] of Object.entries(SECTIONS)) {\n  if (cfg.type === 'table') {\n    htmlSections.push(htmlTable(title, cfg.columns, cfg.fields));\n    mdSections.push(mdTable(title, cfg.columns, cfg.fields));\n  } else {\n    htmlSections.push(htmlList(title, cfg.fields));\n    mdSections.push(mdList(title, cfg.fields));\n  }\n}\n\n// ============== Header / metadata ==============\nconst clientFromList  = renderField(fieldsById[SECTIONS.Snapshot.fields['Client (master list)']]).plain;\nconst finalClientName = clientFromList === MISSING_PLAIN ? task.name : clientFromList;\nconst submittedDate   = fmtDate(task.date_created);\nconst creatorName     = task.creator?.username || '—';\nconst creatorEmail    = task.creator?.email || '—';\nconst status          = task.status?.status || '—';\n\n// Single styled meta block — each line in its own div, so Google Docs keeps line breaks\nconst metaHtml = `<div style=\"color: #555; font-size: 11pt; margin: 0 0 24px 0;\">\n  <div style=\"margin-bottom: 4px;\"><strong>Task:</strong> <a href=\"${esc(task.url)}\">${esc(task.id)}</a></div>\n  <div style=\"margin-bottom: 4px;\"><strong>Status:</strong> ${esc(status)}</div>\n  <div><strong>Submitted:</strong> ${esc(submittedDate || '—')} by ${esc(creatorName)} (${esc(creatorEmail)})</div>\n</div>`;\n\n// ============== Final HTML ==============\nconst fullHtml = `<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>${esc(finalClientName)} – Discovery</title>\n<style>\n  body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #222; }\n  h1 { font-size: 24pt; border-bottom: 2px solid #ccc; padding-bottom: 6px; margin-bottom: 8px; }\n  h2 { font-size: 16pt; margin-top: 28px; color: #1a1a1a; }\n  ul { padding-left: 22px; }\n  li { margin-bottom: 6px; }\n  table { border-collapse: collapse; width: 100%; margin: 12px 0; }\n  th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; vertical-align: top; }\n  th { background: #f5f5f5; font-weight: 600; }\n  td:first-child { width: 40%; font-weight: 500; }\n  a { color: #1155cc; }\n</style></head>\n<body>\n<h1>${esc(finalClientName)}</h1>\n${metaHtml}\n${htmlSections.join('\\n\\n')}\n</body></html>`;\n\n// ============== Markdown (kept for downstream uses) ==============\nconst fullMd = `# ${finalClientName}\n\n> **Client Task:** [${task.id}](${task.url})  \n> **Status:** ${status}  \n> **Submitted:** ${submittedDate || '—'} by ${creatorName} (${creatorEmail})\n\n${mdSections.join('\\n\\n')}\n`;\n\n// ============== Multipart body for Drive upload ==============\nconst fileName = `${finalClientName} – Discovery`;\nconst boundary = 'n8n_boundary_' + Date.now();\n\nconst metadata = JSON.stringify({\n  name: fileName,\n  mimeType: 'application/vnd.google-apps.document',\n  parents: [folderId],\n});\n\nconst multipartBody =\n  `--${boundary}\\r\\n` +\n  `Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n` +\n  `${metadata}\\r\\n` +\n  `--${boundary}\\r\\n` +\n  `Content-Type: text/html; charset=UTF-8\\r\\n\\r\\n` +\n  `${fullHtml}\\r\\n` +\n  `--${boundary}--`;\n\nreturn [{\n  json: {\n    task_id: task.id,\n    task_name: task.name,\n    task_url: task.url,\n    client_name: finalClientName,\n    fileName,\n    submitted_at: submittedDate,\n    submitted_by: task.creator?.email,\n    markdown: fullMd,\n    html: fullHtml,\n    multipartBody,\n    contentType: `multipart/related; boundary=${boundary}`,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        192
+      ],
+      "id": "e88e738d-cc38-461e-92fc-9e9f68686bd5",
+      "name": "Markdown builder"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "={{ $json.contentType }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "={{ $json.contentType }}",
+        "body": "={{ $json.multipartBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        496,
+        192
+      ],
+      "id": "c844aef9-5798-4b47-8ef5-140579e67f8f",
+      "name": "Put Doc in Onboarding Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pCXN61UJpiBih4wP",
+          "name": "Google Drive ai@youragency.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "deal",
+        "operation": "get",
+        "dealId": {
+          "__rl": true,
+          "value": "={{ $('Get a task').first().json.custom_fields.find(f => f.id === 'f8759d85-3c0c-448e-a413-9fb090b63a16').value }}",
+          "mode": "id"
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        -176
+      ],
+      "id": "1170c425-6499-4ec9-86fd-021d296ca1b1",
+      "name": "Get a deal",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "joaHbtNvjFSMinYy",
+          "name": "HubSpot account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const task = $('Get a task').first().json;\n\n// Try to read the deal — both IF branches converge here, so this may not exist.\nlet deal = null;\ntry { deal = $('Get a deal').first()?.json || null; } catch (e) { deal = null; }\nif (deal && (typeof deal !== 'object' || (!deal.properties && !deal.dealId))) {\n  deal = null;\n}\n\n// ============== Calls from upstream (Filter, sort, and format calls) ==============\nconst upstream = $input.first()?.json || {};\nconst callsHtml = upstream.callsHtml || '';\nconst callsMd = upstream.callsMd || '';\n\n// ============== Folder ID from custom field ==============\nconst fieldsById = Object.fromEntries((task.custom_fields || []).map(f => [f.id, f]));\n\nconst FOLDER_LINK_FIELD_ID = 'fa361a46-3ef5-4fc4-8075-feecaa8c263d';\nconst folderLinkField = fieldsById[FOLDER_LINK_FIELD_ID];\nconst folderLink = folderLinkField?.value || '';\nconst folderIdMatch = folderLink.match(/\\/folders\\/([a-zA-Z0-9_-]+)/);\nconst folderId = folderIdMatch ? folderIdMatch[1] : folderLink.trim();\nif (!folderId || folderId.length < 20) {\n  throw new Error(`Could not extract folder ID from: \"${folderLink}\"`);\n}\n\n// ============== HubSpot deal helpers (null-safe) ==============\nconst dealProp = (name) => {\n  try { return deal?.properties?.[name]?.value ?? null; } catch (e) { return null; }\n};\nconst safeNum = (v) => {\n  if (v === null || v === undefined || v === '') return null;\n  const n = parseFloat(v);\n  return Number.isFinite(n) ? n : null;\n};\nconst fmtDate = (ts) => {\n  if (!ts) return null;\n  const n = Number(ts);\n  if (!Number.isFinite(n) || n <= 0) return null;\n  try { return new Date(n).toISOString().split('T')[0]; } catch (e) { return null; }\n};\nconst fmtUSD = (v) => v != null ? `$${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : null;\nconst titleCase = (s) => s ? String(s).toLowerCase().replace(/_/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase()) : null;\n\nconst hubspot = deal ? {\n  dealId: deal.dealId || dealProp('hs_object_id') || null,\n  dealName: dealProp('dealname'),\n  amount: safeNum(dealProp('amount')),\n  mrr: safeNum(dealProp('hs_mrr')),\n  acv: safeNum(dealProp('hs_acv')),\n  closedWonDate: fmtDate(dealProp('hs_closed_won_date') || dealProp('closedate')),\n  industry: dealProp('industry'),\n  stage: dealProp('dealstage'),\n  isClosedWon: dealProp('hs_is_closed_won') === 'true',\n  currency: dealProp('deal_currency_code') || 'USD',\n  contactIds: Array.isArray(deal.associations?.associatedVids) ? deal.associations.associatedVids : [],\n  companyIds: Array.isArray(deal.associations?.associatedCompanyIds) ? deal.associations.associatedCompanyIds : [],\n} : null;\n\nconst hasUsefulDeal = !!(hubspot && (\n  hubspot.dealName || hubspot.amount || hubspot.mrr || hubspot.acv ||\n  hubspot.closedWonDate || hubspot.industry || hubspot.dealId\n));\n\n// ============== Fallbacks: when ClickUp field is empty, try HubSpot ==============\nconst HUBSPOT_FALLBACKS = {\n  '552095a0-66e3-41d6-a35c-3d0a02999f8a': (h) => titleCase(h.industry),                          // Industry\n  'f64c19de-6c18-46f4-907f-ec35ddfb47b1': (h) => fmtUSD(h.mrr),                                  // Monthly Retainer\n  '1e885afb-ba62-4dcd-a273-cbb1c6867c86': (h) => fmtUSD(h.amount),                               // Fixed Fee\n  'f977e785-4a97-4f17-8420-d28af1b40e62': (h) => h.closedWonDate,                                // Contract Start Date\n  'f8759d85-3c0c-448e-a413-9fb090b63a16': (h) => h.dealId ? String(h.dealId) : null,             // HubSpot Deal ID\n};\n\n// ============== Section config ==============\nconst SECTIONS = {\n  Snapshot: {\n    type: 'list',\n    fields: {\n      'Industry':                       '552095a0-66e3-41d6-a35c-3d0a02999f8a',\n      'Time Zone':                      'bfb7664d-c1ab-49b2-b747-ea7fed845f39',\n      'Location':                       '665b293b-4c32-4d76-9c0c-63e1255f43ec',\n      'Client (master list)':           '010039e2-620b-479c-93f4-304c54042762',\n    },\n  },\n  Contact: {\n    type: 'table',\n    columns: ['Field', 'Value'],\n    fields: {\n      'Primary Email':                  '05f2419e-3879-48b5-99da-8882ce3a6024',\n      'Main Contact Email':             'a6cce530-dc9d-496d-8e6b-381dfbe9106d',\n      'Main Email':                     '693cfc9d-ce58-4e34-afba-925f9b5825d2',\n      'Secondary Contact Email':        'b52ba0d6-11d5-4ccc-bab0-d0267bdb1012',\n      'Primary Contact Phone':          '9f7e29b7-b77d-4d20-81dd-335cb6e0ff51',\n      'Preferred Contact Method':       '5821bcad-72e8-401d-9403-2a2260846e80',\n      'Contacts':                       '7230de26-6676-4915-95bc-15c10a58667f',\n      'POC':                            'a3b185fc-3ed7-4c82-a55d-deabf65ed3e4',\n    },\n  },\n  Discovery: {\n    type: 'list',\n    fields: {\n      'Where is the business right now?':                              '55d1480c-584e-49c4-a8cd-7c66fda40509',\n      \"What's working today for getting leads?\":                       '3462e046-4e1e-43f1-a9f4-611eb072eb5d',\n      'How quickly are leads getting followed up with?':               '2eb6a72c-e97e-453f-a74b-632f6cfcf167',\n      'Who answers the phone?':                                        'b7aacfcf-7310-4fde-a9ca-12fb85a1d2aa',\n      'Inspections per week (capacity)':                               'eaaf1c5c-f184-4886-aac4-082d74d9df74',\n      'Average ticket size (USD)':                                     'e8efd1eb-ab8f-4282-a80a-6d64b188888e',\n      'Highest margin service':                                        'e27795b6-590e-427b-a2bb-4d6b36e846a8',\n      'Services they WANT more of':                                    '6ea9e150-bd48-4fcd-aeff-ad455437cea4',\n      \"Jobs they DON'T want\":                                          'fb698348-649d-4f29-b906-dfb8ee19244d',\n      'If we hit the number — room to scale?':                         'c3eb78bb-53d2-4ded-9db6-052974f660fc',\n      'Monthly revenue goal from paid ads?':                           '0e9133be-1548-4f3f-a131-2174a1129626',\n      '% of budget for testing':                                       'bbd8705b-fd96-4bcf-8dfe-b56e769713ab',\n      'Preferred scaling approach':                                    '36047794-b856-44f8-ba04-01f245013ec2',\n      '90-day success definition':                                     'f3e84cc5-5571-4329-a73d-4907ee75d3a5',\n      'Services Priority':                                             '29875524-79ec-49a9-9901-bce042077a91',\n      'Lead Routing':                                                  '945e4184-1821-418e-b7d9-369a72f809a2',\n      'Access Needed':                                                 'baf07ec7-dd37-4a75-8dc7-142ac3a3c4b0',\n      'Competitor & Market Insight':                                   '5e1d8bb5-f9ef-4445-aa31-5eda1115c797',\n    },\n  },\n  'Services & Packages': {\n    type: 'list',\n    fields: {\n      'SEO':                            '6c34a785-b388-4ed3-8cb9-31c2f2d11fbf',\n      'Google Ads':                     '30909483-4f9b-4dc6-94d5-0295e5593430',\n      'Meta Ads':                       'a7ab0b0e-f0dc-41db-a5b5-d34cfe5e8eaa',\n      'FB Ads':                         'a5b9d615-7a72-4cef-baeb-cecd268861a5',\n      'Bing Ads':                       '942909dc-ff6f-447c-93c6-1390a38b5c00',\n      'Yelp Ads':                       '66db5ca5-0ee9-405f-a533-3b893837976e',\n      'Local Service Ads':              '1632e6ae-6d84-45d0-a5c7-2a64dda897b2',\n      'GMB Optimization':               '28cccf81-aabe-46a8-9d8d-e9fc848a86a6',\n      'WhatConverts':                   '42816112-068b-4f53-96eb-bd927ba65629',\n      'Lead Audit':                     '95b9ea51-e36a-44e1-8022-94ba3a0ecb80',\n      'Social Media':                   '6e2c690f-3801-4b7b-835e-7bc85fb48e01',\n      'Web Hosting':                    '4f8e28a3-d780-4954-a8c8-3dd044b1d604',\n      'Website Management':             '6afb5983-737e-412d-8fa9-13ac1d454995',\n      'Website Maintained by Digi':     '106c37d7-5072-4599-9bd1-7efc49a5d346',\n      'Website Built by Digi':          '83fcc44f-f455-4c4d-af06-df52c9d38f1b',\n    },\n  },\n  'Access Status': {\n    type: 'table',\n    columns: ['Resource', 'Status'],\n    fields: {\n      'Domain Access':                  'd3aab5fa-a38a-4fa1-a820-c16c452123db',\n      'Website Access':                 '858a216f-898a-4721-a335-86e8293f4dfa',\n      'Hosting Access':                 'bb3c0e2f-94cb-42af-91ab-adde0cdf326a',\n      'Hosting Provider':               '9ee777cd-989c-4a80-83e6-5c195584cbd5',\n      'Google Ads Access':              '1b4955cc-076a-4760-882d-bc6d48eea9a2',\n      'Google Analytics Access':        '77f882d3-d5c6-42fd-9a2e-eeec21a7968b',\n      'Google Search Console Access':   '93fdafa2-32ca-4da3-9dd5-9b6cac4dc36d',\n      'GBP Access':                     '6fd06ab3-643f-4047-80ef-3ba2eb946e44',\n    },\n  },\n  Contract: {\n    type: 'list',\n    fields: {\n      'Contract Length':                'fe39e19d-f47b-45ef-8d0d-99abdae45a2d',\n      'Contract Start Date':            'f977e785-4a97-4f17-8420-d28af1b40e62',\n      'Monthly Retainer (USD)':         'f64c19de-6c18-46f4-907f-ec35ddfb47b1',\n      'Fixed Fee (USD)':                '1e885afb-ba62-4dcd-a273-cbb1c6867c86',\n      'HubSpot Deal ID':                'f8759d85-3c0c-448e-a413-9fb090b63a16',\n    },\n  },\n  Team: {\n    type: 'list',\n    fields: {\n      'CSM':                            '9d3efc00-413e-43ba-adff-d0b96f3d8366',\n      'Secondary CSM':                  '3232c3c3-270e-4519-825d-697de2f8480e',\n      'Ads Account Manager':            '9e43a258-80f3-4aad-adb7-c7a24afe2faf',\n      'SEO Account Manager':            'e3cb38f2-8609-4dc8-9cf6-1f19f6dd1e4d',\n      'Meeting Attendees':              '764302e7-693e-452e-b816-5eccb82299b7',\n      'Meeting Cadence':                '88ad81f7-671c-40c5-92a6-1aa4bbb07adb',\n    },\n  },\n};\n\n// ============== Helpers ==============\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nconst MISSING_HTML  = '<span style=\"color: #aaa;\">/</span>';\nconst MISSING_PLAIN = '/';\nconst missing = () => ({ html: MISSING_HTML, plain: MISSING_PLAIN, missing: true });\n\nconst renderClickUpField = (field) => {\n  if (!field) return missing();\n  const { type, value, type_config } = field;\n  if (value === null || value === undefined || value === '') return missing();\n\n  switch (type) {\n    case 'drop_down': {\n      const opt = type_config?.options?.find(o => o.id === value || o.orderindex === value);\n      const name = opt?.name?.trim();\n      return name ? { html: esc(name), plain: name, missing: false } : missing();\n    }\n    case 'labels': {\n      const ids = Array.isArray(value) ? value : [value];\n      const labels = ids.map(id => type_config?.options?.find(o => o.id === id)?.label).filter(Boolean);\n      if (!labels.length) return missing();\n      const txt = labels.join(', ');\n      return { html: esc(txt), plain: txt, missing: false };\n    }\n    case 'checkbox': {\n      const yn = (value === 'true' || value === true) ? 'Yes' : 'No';\n      return { html: yn, plain: yn, missing: false };\n    }\n    case 'date': {\n      const d = fmtDate(value);\n      return d ? { html: esc(d), plain: d, missing: false } : missing();\n    }\n    case 'users': {\n      const users = Array.isArray(value) ? value : [value];\n      const names = users.map(u => u.username || u.email).filter(Boolean);\n      if (!names.length) return missing();\n      const txt = names.join(', ');\n      return { html: esc(txt), plain: txt, missing: false };\n    }\n    case 'email': {\n      const v = String(value);\n      return { html: `<a href=\"mailto:${esc(v)}\">${esc(v)}</a>`, plain: v, missing: false };\n    }\n    case 'url': {\n      const v = String(value);\n      return { html: `<a href=\"${esc(v)}\">${esc(v)}</a>`, plain: v, missing: false };\n    }\n    case 'currency': {\n      const v = `$${Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;\n      return { html: esc(v), plain: v, missing: false };\n    }\n    case 'location': {\n      const addr = value?.formatted_address || (value?.location ? `${value.location.lat}, ${value.location.lng}` : null);\n      return addr ? { html: esc(addr), plain: addr, missing: false } : missing();\n    }\n    case 'text':\n    case 'short_text': {\n      const cleaned = String(value).replace(/\\n+$/, '').trim();\n      if (cleaned === '' || cleaned === '-') return missing();\n      return { html: esc(cleaned).replace(/\\n/g, '<br>'), plain: cleaned, missing: false };\n    }\n    case 'number':\n      return { html: String(value), plain: String(value), missing: false };\n    default: {\n      const v = typeof value === 'object' ? JSON.stringify(value) : String(value);\n      return { html: esc(v), plain: v, missing: false };\n    }\n  }\n};\n\n// Render with HubSpot fallback (silent — no \"(from HubSpot)\" tag)\nconst renderField = (fieldId) => {\n  const direct = renderClickUpField(fieldsById[fieldId]);\n  if (!direct.missing) return direct;\n\n  const fallback = HUBSPOT_FALLBACKS[fieldId];\n  if (hubspot && fallback) {\n    try {\n      const v = fallback(hubspot);\n      if (v) return { html: esc(v), plain: String(v), missing: false };\n    } catch (e) { /* ignore — fall back to missing */ }\n  }\n  return direct;\n};\n\n// ============== Section renderers ==============\nconst htmlList = (title, fields) => {\n  const items = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(id);\n    return `  <li><strong>${esc(label)}:</strong> ${r.html}</li>`;\n  });\n  return `<h2>${esc(title)}</h2>\\n<ul>\\n${items.join('\\n')}\\n</ul>`;\n};\n\nconst htmlTable = (title, columns, fields) => {\n  const rows = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(id);\n    return `    <tr><td>${esc(label)}</td><td>${r.html}</td></tr>`;\n  });\n  return `<h2>${esc(title)}</h2>\n<table>\n  <thead><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>\n  <tbody>\n${rows.join('\\n')}\n  </tbody>\n</table>`;\n};\n\nconst mdList = (title, fields) => {\n  const items = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(id);\n    return `- **${label}:** ${r.plain}`;\n  });\n  return `## ${title}\\n${items.join('\\n')}`;\n};\n\nconst mdTable = (title, columns, fields) => {\n  const rows = Object.entries(fields).map(([label, id]) => {\n    const r = renderField(id);\n    return `| ${label} | ${r.plain} |`;\n  });\n  return `## ${title}\\n| ${columns.join(' | ')} |\\n|${columns.map(() => '---').join('|')}|\\n${rows.join('\\n')}`;\n};\n\n// ============== Build sections ==============\nconst htmlSections = [];\nconst mdSections = [];\nfor (const [title, cfg] of Object.entries(SECTIONS)) {\n  if (cfg.type === 'table') {\n    htmlSections.push(htmlTable(title, cfg.columns, cfg.fields));\n    mdSections.push(mdTable(title, cfg.columns, cfg.fields));\n  } else {\n    htmlSections.push(htmlList(title, cfg.fields));\n    mdSections.push(mdList(title, cfg.fields));\n  }\n}\n\n// ============== Optional HubSpot Deal section ==============\nlet dealHtml = '';\nlet dealMd = '';\nif (hasUsefulDeal) {\n  const stageDisplay = hubspot.isClosedWon ? 'Closed Won' : titleCase(hubspot.stage);\n  const dealRows = [\n    ['Deal name',          hubspot.dealName],\n    ['Stage',              stageDisplay],\n    ['Total amount',       fmtUSD(hubspot.amount)],\n    ['Monthly recurring',  fmtUSD(hubspot.mrr)],\n    ['Annual contract',    fmtUSD(hubspot.acv)],\n    ['Closed won date',    hubspot.closedWonDate],\n    ['Currency',           hubspot.currency],\n    ['Deal ID',            hubspot.dealId],\n  ].filter(([, v]) => v);\n\n  if (dealRows.length) {\n    dealHtml = `<h2>HubSpot Deal Summary</h2>\n<table>\n  <thead><tr><th>Field</th><th>Value</th></tr></thead>\n  <tbody>\n${dealRows.map(([k, v]) => `    <tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('\\n')}\n  </tbody>\n</table>`;\n    dealMd = `## HubSpot Deal Summary\\n| Field | Value |\\n|---|---|\\n${dealRows.map(([k, v]) => `| ${k} | ${v} |`).join('\\n')}`;\n  }\n}\n\n// ============== Header ==============\nconst clientFromList  = renderField(SECTIONS.Snapshot.fields['Client (master list)']).plain;\nconst finalClientName = clientFromList === MISSING_PLAIN ? task.name : clientFromList;\nconst submittedDate   = fmtDate(task.date_created);\nconst creatorName     = task.creator?.username || '—';\nconst creatorEmail    = task.creator?.email || '—';\nconst status          = task.status?.status || '—';\n\nconst metaHtml = `<div style=\"color: #555; font-size: 11pt; margin: 0 0 24px 0;\">\n  <div style=\"margin-bottom: 4px;\"><strong>Task:</strong> <a href=\"${esc(task.url)}\">${esc(task.id)}</a></div>\n  <div style=\"margin-bottom: 4px;\"><strong>Status:</strong> ${esc(status)}</div>\n  <div><strong>Submitted:</strong> ${esc(submittedDate || '—')} by ${esc(creatorName)} (${esc(creatorEmail)})</div>\n</div>`;\n\n// ============== Final HTML ==============\nconst fullHtml = `<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>${esc(finalClientName)} – Discovery</title>\n<style>\n  body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #222; }\n  h1 { font-size: 24pt; border-bottom: 2px solid #ccc; padding-bottom: 6px; margin-bottom: 8px; }\n  h2 { font-size: 16pt; margin-top: 28px; color: #1a1a1a; }\n  h3 { font-size: 13pt; margin-top: 18px; color: #2a2a2a; }\n  ul { padding-left: 22px; }\n  li { margin-bottom: 6px; }\n  table { border-collapse: collapse; width: 100%; margin: 12px 0; }\n  th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; vertical-align: top; }\n  th { background: #f5f5f5; font-weight: 600; }\n  td:first-child { width: 40%; font-weight: 500; }\n  a { color: #1155cc; }\n</style></head>\n<body>\n<h1>${esc(finalClientName)}</h1>\n${metaHtml}\n${dealHtml}\n${htmlSections.join('\\n\\n')}\n${callsHtml}\n</body></html>`;\n\n// ============== Markdown for downstream uses ==============\nconst fullMd = `# ${finalClientName}\n\n> **Task:** [${task.id}](${task.url})  \n> **Status:** ${status}  \n> **Submitted:** ${submittedDate || '—'} by ${creatorName} (${creatorEmail})\n\n${dealMd ? dealMd + '\\n\\n' : ''}${mdSections.join('\\n\\n')}${callsMd ? '\\n\\n' + callsMd : ''}\n`;\n\n// ============== Multipart upload body ==============\nconst fileName = `${finalClientName} – Client Bible`;\nconst boundary = 'n8n_boundary_' + Date.now();\n\nconst metadata = JSON.stringify({\n  name: fileName,\n  mimeType: 'application/vnd.google-apps.document',\n  parents: [folderId],\n});\n\nconst multipartBody =\n  `--${boundary}\\r\\n` +\n  `Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n` +\n  `${metadata}\\r\\n` +\n  `--${boundary}\\r\\n` +\n  `Content-Type: text/html; charset=UTF-8\\r\\n\\r\\n` +\n  `${fullHtml}\\r\\n` +\n  `--${boundary}--`;\n\nreturn [{\n  json: {\n    task_id: task.id,\n    task_name: task.name,\n    task_url: task.url,\n    client_name: finalClientName,\n    fileName,\n    submitted_at: submittedDate,\n    submitted_by: task.creator?.email,\n    has_hubspot_data: !!hasUsefulDeal,\n    hubspot_deal_id: hubspot?.dealId || null,\n    calls_count: upstream.callsCount || 0,\n    markdown: fullMd,\n    html: fullHtml,\n    multipartBody,\n    contentType: `multipart/related; boundary=${boundary}`,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        -208
+      ],
+      "id": "cee2bd36-ae1f-4e36-94b9-4a4f6e1f44cf",
+      "name": "Markdown Builder with HubSpot"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2f7ef29c-0aaa-427f-ad55-7cbadf36c739",
+              "leftValue": "={{ $json.custom_fields.find(f => f.id === 'f8759d85-3c0c-448e-a413-9fb090b63a16')?.value }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "48c0284e-d4b6-484a-a84f-c17c820053df",
+      "name": "If HubSpot ID exists"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v4/objects/deals/{{ $('Get a deal').first().json.dealId }}/associations/contacts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        480,
+        -176
+      ],
+      "id": "fd463ee5-bfb4-4cf0-b724-e5175bc61a05",
+      "name": "Node 1: HTTP Request — \"Get deal→contacts assoc\"",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v4/objects/deals/{{ $('Get a deal').first().json.dealId }}/associations/companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        768,
+        -176
+      ],
+      "id": "2a0935b7-a3f0-4bc9-a223-46321a8657ad",
+      "name": "Node 2: HTTP Request — \"Get deal→companies assoc\"",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v4/objects/deals/{{ $('Get a deal').first().json.dealId }}/associations/calls",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1040,
+        -176
+      ],
+      "id": "98a37650-533a-44c9-a890-f96eeb34881c",
+      "name": "Node 3: HTTP Request — \"Get deal→calls assoc (direct)\"",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $input.first().json.results || [];\nreturn results.map(r => ({ json: { contactId: r.toObjectId } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        -352
+      ],
+      "id": "ba774b1e-ee94-46a5-9a51-638e7acb6710",
+      "name": "Node 4: Code — \"Split contacts into items\""
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $input.first().json.results || [];\nreturn results.map(r => ({ json: { companyId: r.toObjectId } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "id": "356c490c-86f3-4f79-bd06-ae4aec7b2a2c",
+      "name": "Node 5: Code — \"Split companies into items\""
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v4/objects/contacts/{{ $json.contactId }}/associations/calls",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        912,
+        -352
+      ],
+      "id": "8135a115-0b1c-4d6a-b9c9-2ad97fe83598",
+      "name": "Node 6: HTTP Request — \"Get contact→calls\"",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v4/objects/companies/{{ $json.companyId }}/associations/calls",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "f0646ddd-0aeb-4ab2-9d06-01da66d29a13",
+      "name": "Node 7: HTTP Request — \"Get company→calls\"",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1392,
+        -192
+      ],
+      "id": "bb92acf0-ade7-4374-a2a8-6b24eff7623b",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const callIdSet = new Set();\n\nfor (const item of $input.all()) {\n  const results = item.json.results || [];\n  for (const r of results) {\n    if (r.toObjectId) callIdSet.add(String(r.toObjectId));\n  }\n}\n\nconst uniqueIds = Array.from(callIdSet);\nif (uniqueIds.length === 0) {\n  // Emit a sentinel so downstream nodes still run with empty state\n  return [{ json: { callId: null, _empty: true } }];\n}\n\nreturn uniqueIds.map(id => ({ json: { callId: id } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        -176
+      ],
+      "id": "68d292e7-3388-48b5-acb0-b6f3c93e4af0",
+      "name": "Node 9: Code — \"Dedupe call IDs\""
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/calls/{{ $json.callId }}?properties=hs_call_title,hs_call_summary,hs_call_body,hs_call_direction,hs_timestamp,hs_call_duration,hs_call_disposition,hs_call_has_transcript,hs_call_recording_url,hs_call_source",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2208,
+        -192
+      ],
+      "id": "7e888f6b-7866-4d96-932c-dfb7207e0f43",
+      "name": "Node 10: HTTP Request — \"Get call details\"",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Helpers (defined first so sort can use parseDate) =====\nconst parseDate = (v) => {\n  if (!v) return 0;\n  const n = Number(v);\n  if (Number.isFinite(n) && n > 1000000000000) return n;\n  const d = new Date(v);\n  return isNaN(d.getTime()) ? 0 : d.getTime();\n};\nconst esc = (s) => String(s ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\n// Strip HTML for markdown but preserve structure\nconst htmlToMd = (s) => String(s ?? '')\n  .replace(/<h[1-6][^>]*>/gi, '\\n\\n**')\n  .replace(/<\\/h[1-6]>/gi, '**\\n')\n  .replace(/<hr[^>]*>/gi, '\\n')\n  .replace(/<li[^>]*>/gi, '\\n- ')\n  .replace(/<\\/li>/gi, '')\n  .replace(/<(b|strong)[^>]*>/gi, '**')\n  .replace(/<\\/(b|strong)>/gi, '**')\n  .replace(/<br[^>]*>/gi, '\\n')\n  .replace(/<[^>]*>/g, '')\n  .replace(/&nbsp;/g, ' ')\n  .replace(/&amp;/g, '&')\n  .replace(/&lt;/g, '<')\n  .replace(/&gt;/g, '>')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .trim();\n\n// Simple strip (for hs_call_body, manually typed notes)\nconst stripHtml = (s) => String(s ?? '')\n  .replace(/<[^>]*>/g, '')\n  .replace(/&nbsp;/g, ' ')\n  .replace(/&amp;/g, '&')\n  .replace(/&lt;/g, '<')\n  .replace(/&gt;/g, '>')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nconst fmtDateTime = (ts) => {\n  const ms = parseDate(ts);\n  if (!ms) return '—';\n  const d = new Date(ms);\n  const pad = (n) => String(n).padStart(2, '0');\n  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} `\n       + `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;\n};\nconst fmtDuration = (ms) => {\n  if (!ms) return null;\n  const total = Math.round(Number(ms) / 1000);\n  if (total < 60) return `${total}s`;\n  const m = Math.floor(total / 60);\n  const s = total % 60;\n  return s ? `${m}m ${s}s` : `${m}m`;\n};\nconst titleCase = (s) => s\n  ? String(s).toLowerCase().replace(/_/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase())\n  : null;\n\n// ===== Collect + sort (no filter — all calls included) =====\nconst validCalls = $input.all()\n  .map(i => i.json)\n  .filter(c => c && c.properties && c.properties.hs_timestamp)\n  .sort((a, b) =>\n    parseDate(b.properties.hs_timestamp) - parseDate(a.properties.hs_timestamp)\n  );\n\n// ===== Build HTML + MD =====\nconst htmlBlocks = validCalls.map(call => {\n  const p = call.properties;\n  const title = (p.hs_call_title || '').trim() || 'Untitled call';\n  const ts = fmtDateTime(p.hs_timestamp);\n  const duration = fmtDuration(p.hs_call_duration);\n  const direction = titleCase(p.hs_call_direction);\n  const summary = (p.hs_call_summary || '').trim();\n  const body = p.hs_call_body ? stripHtml(p.hs_call_body) : '';\n  const recording = p.hs_call_recording_url;\n\n  const meta = [ts, duration, direction].filter(Boolean).join(' · ');\n  const hasContent = !!(summary || body);\n\n  let html = `<h3 style=\"margin-top:18px;margin-bottom:4px;font-size:13pt;\">${esc(title)}</h3>\\n`;\n  html += `<p style=\"color:#666;font-size:10pt;margin:0 0 8px 0;\">${esc(meta)}</p>\\n`;\n  // Summary is HubSpot AI-generated HTML — insert raw so headings/lists render\n  if (summary) html += `<div style=\"margin:8px 0;\">${summary}</div>\\n`;\n  if (body)    html += `<p style=\"margin:4px 0;\"><strong>Notes:</strong> ${esc(body)}</p>\\n`;\n  if (!hasContent) {\n    html += `<p style=\"color:#888;font-style:italic;margin:4px 0;\">No notes recorded.</p>\\n`;\n  }\n  if (recording) {\n    html += `<p style=\"margin:4px 0;\"><a href=\"${esc(recording)}\">Recording</a></p>\\n`;\n  }\n  return html;\n}).join('\\n');\n\nconst mdBlocks = validCalls.map(call => {\n  const p = call.properties;\n  const title = (p.hs_call_title || '').trim() || 'Untitled call';\n  const ts = fmtDateTime(p.hs_timestamp);\n  const duration = fmtDuration(p.hs_call_duration);\n  const direction = titleCase(p.hs_call_direction);\n  const summary = (p.hs_call_summary || '').trim();\n  const body = p.hs_call_body ? stripHtml(p.hs_call_body) : '';\n  const recording = p.hs_call_recording_url;\n\n  const meta = [ts, duration, direction].filter(Boolean).join(' · ');\n  let md = `### ${title}\\n*${meta}*\\n\\n`;\n  if (summary) md += `${htmlToMd(summary)}\\n\\n`;\n  if (body)    md += `**Notes:** ${body}\\n\\n`;\n  if (!summary && !body) md += `_No notes recorded._\\n\\n`;\n  if (recording) md += `[Recording](${recording})\\n\\n`;\n  return md;\n}).join('');\n\nconst callsHtml = validCalls.length\n  ? `<h2>Call History (${validCalls.length})</h2>\\n${htmlBlocks}`\n  : '';\nconst callsMd = validCalls.length\n  ? `## Call History (${validCalls.length})\\n\\n${mdBlocks}`\n  : '';\n\nreturn [{\n  json: {\n    callsHtml,\n    callsMd,\n    callsCount: validCalls.length,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        -208
+      ],
+      "id": "7647057c-c78d-4903-925d-174619cdd640",
+      "name": "Node 11: Code — \"Filter, sort, and format calls\""
+    },
+    {
+      "parameters": {
+        "content": "ClickUp Onboarding → Google Doc\n\n1. Triggered when a new task is created in the Onboarding ClickUp list\n2. Fetches full task data including all custom fields\n3. Checks if the \"HubSpot Deal ID\" custom field is filled\n4. If yes: pulls the HubSpot deal data (amount, MRR, stage, etc.)\n5. Fetches all calls associated with the deal — via deal→contacts, \n   deal→companies, and direct deal→calls links\n6. Dedupes call IDs across all three sources, then fetches each \n   call's full details (title, AI summary, notes, recording URL)\n7. Sorts calls chronologically (oldest first)\n8. Builds an HTML doc with: client header, deal summary, ClickUp \n   discovery sections, and full call history at the bottom\n9. Uploads the doc to the client's Google Drive folder (folder ID \n   pulled from the ClickUp \"Folder Link\" custom field) as a native \n   Google Doc\n10. If no HubSpot ID: skips deal + calls, uploads simpler doc with \n    just ClickUp data",
+        "height": 432,
+        "width": 720
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -528
+      ],
+      "id": "ecbddd65-f4ad-4243-86fa-7b1d7b916ff8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2d47b06c-5492-4e14-95c2-3de166af2adf",
+              "leftValue": "={{ $json.callId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1888,
+        -176
+      ],
+      "id": "581ce95c-9589-4445-b418-5e5bda2233ec",
+      "name": "If Call Exists"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "={{ $json.contentType }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "={{ $json.contentType }}",
+        "body": "={{ $json.multipartBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3072,
+        -208
+      ],
+      "id": "da9ea0bc-1ceb-4031-a7e4-1a78bc4ecba4",
+      "name": "Put Document in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pCXN61UJpiBih4wP",
+          "name": "Google Drive ai@youragency.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "No HubSpot ID found in submitted Form!"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        752,
+        192
+      ],
+      "id": "c66995d3-c5eb-49d5-9116-9f6b38be6e94",
+      "name": "Stop and Error"
+    }
+  ],
+  "pinData": {
+    "ClickUp Trigger": [
+      {
+        "json": {
+          "event": "taskCreated",
+          "history_items": [
+            {
+              "id": "5084475794563996678",
+              "type": 1,
+              "date": "1778854513237",
+              "field": "task_creation",
+              "parent_id": "YOUR_CLICKUP_ALL_CLIENTS_LIST_ID",
+              "data": {
+                "via": "form",
+                "trace_id": "8785015920242422605",
+                "subcategory_id": "YOUR_CLICKUP_ALL_CLIENTS_LIST_ID"
+              },
+              "source": "form",
+              "user": {
+                "id": 54199505,
+                "username": "Matt Gravelle",
+                "email": "team@youragency.com",
+                "color": "",
+                "initials": "MG",
+                "profilePicture": null,
+                "role": 2,
+                "role_subtype": 0
+              },
+              "before": null,
+              "after": null
+            },
+            {
+              "id": "5084475794563996679",
+              "type": 1,
+              "date": "1778854513237",
+              "field": "status",
+              "parent_id": "YOUR_CLICKUP_ALL_CLIENTS_LIST_ID",
+              "data": {
+                "status_type": "open"
+              },
+              "source": null,
+              "user": {
+                "id": 54199505,
+                "username": "Matt Gravelle",
+                "email": "team@youragency.com",
+                "color": "",
+                "initials": "MG",
+                "profilePicture": null,
+                "role": 2,
+                "role_subtype": 0
+              },
+              "before": {
+                "status": null,
+                "color": "#000000",
+                "type": "removed",
+                "orderindex": -1
+              },
+              "after": {
+                "status": "current client",
+                "color": "#0de400",
+                "orderindex": 0,
+                "type": "open"
+              }
+            }
+          ],
+          "task_id": "86exmc3t0",
+          "team_id": "YOUR_CLICKUP_TEAM_ID",
+          "webhook_id": "81111fbc-0982-4d62-befe-1150a6401eaf"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "ClickUp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a task": {
+      "main": [
+        [
+          {
+            "node": "If HubSpot ID exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown builder": {
+      "main": [
+        [
+          {
+            "node": "Put Doc in Onboarding Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Put Doc in Onboarding Drive": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a deal": {
+      "main": [
+        [
+          {
+            "node": "Node 1: HTTP Request — \"Get deal→contacts assoc\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown Builder with HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Put Document in Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If HubSpot ID exists": {
+      "main": [
+        [
+          {
+            "node": "Get a deal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Markdown builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 1: HTTP Request — \"Get deal→contacts assoc\"": {
+      "main": [
+        [
+          {
+            "node": "Node 2: HTTP Request — \"Get deal→companies assoc\"",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Node 4: Code — \"Split contacts into items\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 2: HTTP Request — \"Get deal→companies assoc\"": {
+      "main": [
+        [
+          {
+            "node": "Node 3: HTTP Request — \"Get deal→calls assoc (direct)\"",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Node 5: Code — \"Split companies into items\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 3: HTTP Request — \"Get deal→calls assoc (direct)\"": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Node 4: Code — \"Split contacts into items\"": {
+      "main": [
+        [
+          {
+            "node": "Node 6: HTTP Request — \"Get contact→calls\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 5: Code — \"Split companies into items\"": {
+      "main": [
+        [
+          {
+            "node": "Node 7: HTTP Request — \"Get company→calls\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 6: HTTP Request — \"Get contact→calls\"": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 7: HTTP Request — \"Get company→calls\"": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Node 9: Code — \"Dedupe call IDs\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 9: Code — \"Dedupe call IDs\"": {
+      "main": [
+        [
+          {
+            "node": "If Call Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 10: HTTP Request — \"Get call details\"": {
+      "main": [
+        [
+          {
+            "node": "Node 11: Code — \"Filter, sort, and format calls\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node 11: Code — \"Filter, sort, and format calls\"": {
+      "main": [
+        [
+          {
+            "node": "Markdown Builder with HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Call Exists": {
+      "main": [
+        [
+          {
+            "node": "Node 10: HTTP Request — \"Get call details\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "PatkYLpG12i4uLZd"
+  },
+  "versionId": "f1d5ccac-b8c2-44eb-bfce-5c6032e82110",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "78b130e80835490f5bd5c83cb9b055ec267ff7d6b4bda881c1f63079a535e891"
+  },
+  "id": "O5lfiGLm9XHg08BG",
+  "tags": [
+    {
+      "updatedAt": "2026-05-15T13:07:21.604Z",
+      "createdAt": "2026-05-15T13:07:21.604Z",
+      "id": "DwBRIYWoOX181mNa",
+      "name": "ClickUp Trigger"
+    }
+  ]
+}

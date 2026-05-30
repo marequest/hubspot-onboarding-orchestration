@@ -1,0 +1,600 @@
+{
+  "name": "Create Templated Clickup Folder",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c04fdd4b-30b6-4faf-a9b2-dfe2a5a884bc",
+              "name": "deal_name",
+              "value": "={{ $json.deal_name }}",
+              "type": "string"
+            },
+            {
+              "id": "8b653cc4-a0ca-438e-bf49-35cf8ede17c0",
+              "name": "deal_stage",
+              "value": "={{ $json.deal_stage }}",
+              "type": "string"
+            },
+            {
+              "id": "9c6c09a6-34cf-4898-93d8-858c24a0c829",
+              "name": "close_date",
+              "value": "={{ $json.close_date }}",
+              "type": "string"
+            },
+            {
+              "id": "c39a8997-6c05-46cd-8843-867b6801567c",
+              "name": "amount",
+              "value": "={{ $json.amount }}",
+              "type": "string"
+            },
+            {
+              "id": "89395cf0-3188-4c74-8bec-7653d6b336c2",
+              "name": "contract_url",
+              "value": "={{ $json.contract_url }}",
+              "type": "string"
+            },
+            {
+              "id": "63bc9134-f0df-4fb3-86fb-617a661c128f",
+              "name": "discovery_sheet_url",
+              "value": "={{ $json.discovery_sheet_url }}",
+              "type": "string"
+            },
+            {
+              "id": "2d863867-9cb1-4b6c-804c-5cc07e53f642",
+              "name": "required_accesses",
+              "value": "={{ $json.required_accesses }}",
+              "type": "string"
+            },
+            {
+              "id": "a3b29523-7f0c-4925-a209-24a602a520cc",
+              "name": "service_category",
+              "value": "={{ $json.service_category }}",
+              "type": "array"
+            },
+            {
+              "id": "dd8aae5a-bcfb-4bf3-b98d-21c6101c42a8",
+              "name": "packages",
+              "value": "={{ $json.packages }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        1248
+      ],
+      "id": "70cac0f4-a881-40c6-8982-d7a064663ea8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.clickup.com/api/v2/space/YOUR_CLICKUP_SPACE_ID/folder_template/t-YOUR_CLICKUP_TEMPLATE_ID",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "clickUpOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"Loom {{ $('Edit Fields').item.json.deal_name }}\",\n  \"return_immediately\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1536,
+        1248
+      ],
+      "id": "76ce24b9-d46c-4866-8ac5-6b186ddef434",
+      "name": "Create template folder",
+      "executeOnce": true,
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "folder",
+        "operation": "get",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "space": "YOUR_CLICKUP_SPACE_ID",
+        "folder": "={{ $json.folder.id }}"
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        1248
+      ],
+      "id": "84da308a-076d-4450-aec5-b934e300efdf",
+      "name": "Get a created folder",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1856,
+        1248
+      ],
+      "id": "4e147d82-dfd4-41e9-8f89-582763031a4e",
+      "name": "Wait for template to make",
+      "webhookId": "b0f335fc-fd14-424a-bd66-643ae7053c44"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "list",
+        "operation": "delete",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "space": "YOUR_CLICKUP_SPACE_ID",
+        "folder": "={{ $('Get a created folder').item.json.id }}",
+        "list": "={{ $json.list_id }}"
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        2864,
+        1248
+      ],
+      "id": "bfc1676e-c9ed-4679-927b-83daf0fead69",
+      "name": "Delete unncessary lists",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "space": "YOUR_CLICKUP_SPACE_ID",
+        "folderless": true,
+        "list": "YOUR_CLICKUP_ALL_CLIENTS_LIST_ID",
+        "name": "=Client name",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        3264,
+        1552
+      ],
+      "id": "d01bba13-7b52-4362-b912-988ce8b518a9",
+      "name": "Create Client row in ALL CLIENTS",
+      "executeOnce": true,
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.clickup.com/api/v3/workspaces/YOUR_CLICKUP_TEAM_ID/chat/channels/YOUR_CLICKUP_ONBOARDING_CHANNEL_ID/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "clickUpOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"type\": \"message\",\n  \"content_format\": \"text/md\",\n  \"content\": \"✅ Onboarding automation triggered for **{{ $('Edit Fields').item.json.deal_name }}**\\n\\n- 📁 Client folder created {{ $('Get a created folder').item.json.name }}\\n- 📋 Lists created based on services: {{ $('Edit Fields').item.json.service_category.join(', ') }}\\n- 💰 Deal value: ${{ $('Edit Fields').item.json.amount }}\\n- 📅 Close date: {{ $('Edit Fields').item.json.close_date }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3264,
+        1248
+      ],
+      "id": "cd9863c7-6fcc-42be-a5e4-8aa063573342",
+      "name": "Send a message to #onboarding-alerts channel in ClickUp",
+      "executeOnce": true,
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "Sp0aWWvRmQ2mYPPI",
+          "name": "ClickUp account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/deals/{{ $json.dealId }}/associations/line_items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -176,
+        1264
+      ],
+      "id": "ceb69d23-d46b-4699-bdf7-80c01673fde3",
+      "name": "Get HubSpot Deal Line Items",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        16,
+        1264
+      ],
+      "id": "f43607dd-f298-4d76-b396-adc643213311",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/line_items/{{ $json.id }}?properties=name,hs_sku,quantity,price,description",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        1264
+      ],
+      "id": "7e2c5c26-cb5b-42c3-9f83-b30ef82c3814",
+      "name": "Get Deal Line Items Details",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sHE6WfoxhPvdDSbv",
+          "name": "HubSpot Private Access Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "deal",
+        "operation": "get",
+        "dealId": {
+          "__rl": true,
+          "value": "={{ $('When Executed by Another Workflow').item.json.HubSpotID }}",
+          "mode": "id"
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -464,
+        1456
+      ],
+      "id": "bd3d93ab-b0ce-40b0-be70-676438ca656f",
+      "name": "Get a deal1",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "joaHbtNvjFSMinYy",
+          "name": "HubSpot account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        560,
+        1440
+      ],
+      "id": "3ce4d815-f9ca-4e1f-a718-c6d3e2ff7c1b",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "content": "Contract & Discovery Sheet URLs should be set when Form is submitted",
+        "width": 272,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        1216
+      ],
+      "id": "c6fe61b4-0e08-47de-b2eb-32fd6d67da98",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Update this\nCheck with team where they want to be notified",
+        "height": 384,
+        "width": 288,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3152,
+        1104
+      ],
+      "id": "7da72e07-3188-4f37-897b-b2ad5b2fb63c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deal data from Edit Fields\nconst data = $('Edit Fields').first().json;\n\n// Lists from the created folder\nconst allLists = $('Get a created folder').first().json.lists;\n\n// Ensure packages is always an array\nconst packages = Array.isArray(data.packages)\n  ? data.packages\n  : (data.packages ? [data.packages] : []);\n\nif (packages.length === 0) {\n  return [{ json: { error: \"No packages found in deal data\", raw_keys: Object.keys(data) } }];\n}\n\n// Map each package/product to which ClickUp lists it needs\nconst packageToLists = {\n  // Packages\n  \"Scale Package\":    [\"PPC Onboarding\", \"Gold SEO Package\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Growth Package\":   [\"PPC Onboarding\", \"Silver SEO Package\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Local Package\":    [\"PPC Onboarding\", \"Local SEO Package\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Ignite Package\":   [\"Bronze SEO Package\", \"Web Onboarding\", \"CSM Onboarding\"],\n\n  // Standalone SEO\n  \"Platinum SEO\":     [\"Platinum SEO Package\", \"CSM Onboarding\"],\n  \"Gold SEO\":         [\"Gold SEO Package\", \"CSM Onboarding\"],\n  \"Silver SEO\":       [\"Silver SEO Package\", \"CSM Onboarding\"],\n  \"Bronze SEO\":       [\"Bronze SEO Package\", \"CSM Onboarding\"],\n  \"Local SEO\":        [\"Local SEO Package\", \"CSM Onboarding\"],\n\n  // Standalone PPC\n  \"Google Ads\":       [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Google Local Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Bing Ads\":         [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Facebook Ads\":     [\"PPC Onboarding\", \"CSM Onboarding\"],\n\n  // Web\n  \"Web Development\":  [\"Web Onboarding\", \"CSM Onboarding\"],\n  \"Web Hosting\":      [\"Web Onboarding\", \"CSM Onboarding\"],\n\n  // Content / Social\n  \"Social Media\":     [\"Content Onboarding\", \"CSM Onboarding\"],\n\n  // Lead Insight\n  \"Lead Insight\":     [\"Lead Insights Onboarding\", \"CSM Onboarding\"],\n};\n\n// Build set of list names to KEEP\nconst keepNames = new Set();\nfor (const pkg of packages) {\n  const lists = packageToLists[pkg];\n  if (lists) {\n    lists.forEach(name => keepNames.add(name));\n  }\n}\nkeepNames.add(\"Client Bible Template\");\n\n// Match against actual ClickUp list names (handle typos/trailing spaces)\nconst toDelete = allLists.filter(list => {\n  const trimmed = list.name.trim();\n  // Check exact match or match fixing known typo \"Pacakge\" → \"Package\"\n  const normalized = trimmed.replace(\"Pacakge\", \"Package\");\n  return !keepNames.has(trimmed) && !keepNames.has(normalized);\n});\n\nif (toDelete.length === 0) {\n  return [{ json: { nothing_to_delete: true } }];\n}\n\nreturn toDelete.map(list => ({\n  json: {\n    list_id: list.id,\n    list_name: list.name\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2544,
+        1248
+      ],
+      "id": "6ac11778-96e4-4f39-92e2-90a3dff5b91b",
+      "name": "Get ListIDs to delete"
+    },
+    {
+      "parameters": {
+        "content": "## Package Logic Here",
+        "height": 112,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2416,
+        1088
+      ],
+      "id": "ed5b9336-0094-4ef5-b7a3-f83240eb357f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "##  Flow Description\n1. Trigger on Contract -> closed won\n2. Get packages information from deal line items\n3. Create templated folder\n4. Keep specific lists in ClickUp based on packages \n5. Notify that folder is created\n~~6. Create Client in ALL CLIENTS~~ This is done by form now",
+        "height": 336,
+        "width": 912
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        800
+      ],
+      "id": "f426f970-c450-4e32-8b24-1ad5d2906b82",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input 0: Deal data (1 item from Get a deal1)\n// Input 1: Line items (3 items from Get Deal Line Items Details)\n// In n8n Code node with multiple inputs, use $input.all() for current input\n// and $('Node Name').first() to reference other nodes\n\nconst deal = $('Get a deal1').first().json.properties;\nconst lineItems = $('Get Deal Line Items Details').all().map(i => i.json.properties);\n\n// Package -> ClickUp list mapping\nconst packageServiceMap = {\n  \"Scale Package\": [\"PPC Onboarding\", \"SEO Onboarding\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Growth Package\": [\"PPC Onboarding\", \"SEO Onboarding\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Local Package\": [\"PPC Onboarding\", \"SEO Onboarding\", \"Lead Insights Onboarding\", \"CSM Onboarding\"],\n  \"Ignite Package\": [\"SEO Onboarding\", \"Web Onboarding\", \"CSM Onboarding\"],\n  \"Platinum SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Gold SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Silver SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Bronze SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Local SEO\": [\"SEO Onboarding\", \"CSM Onboarding\"],\n  \"Google Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Google Local Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Bing Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Facebook Ads\": [\"PPC Onboarding\", \"CSM Onboarding\"],\n  \"Web Development\": [\"Web Onboarding\", \"CSM Onboarding\"],\n  \"Social Media\": [\"Content Onboarding\"],\n  \"Lead Insight\": [\"Lead Insights Onboarding\", \"CSM Onboarding\"],\n};\n\nconst packages = lineItems.map(i => i.name);\nconst listsToCreate = [...new Set(packages.flatMap(pkg => packageServiceMap[pkg] || []))];\n\nreturn [{\n  json: {\n    deal_name: deal.dealname.value,\n    deal_stage: deal.dealstage.value,\n    close_date: new Date(Number(deal.closedate.value)).toISOString().split('T')[0],\n    amount: deal.amount.value,\n    contract_url: deal.contract_url?.value || \"\",\n    discovery_sheet_url: deal.discovery_sheet_url?.value || \"\",\n    required_accesses: listsToCreate,\n    packages,\n    service_category: listsToCreate,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        1440
+      ],
+      "id": "59d423fc-3626-4557-a528-0d6ea26059c1",
+      "name": "Get Required Accesses"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "HubSpotID"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -752,
+        1456
+      ],
+      "id": "5a7a637a-819a-4d02-85e9-8152ec774254",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create template folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create template folder": {
+      "main": [
+        [
+          {
+            "node": "Wait for template to make",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a created folder": {
+      "main": [
+        [
+          {
+            "node": "Get ListIDs to delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for template to make": {
+      "main": [
+        [
+          {
+            "node": "Get a created folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete unncessary lists": {
+      "main": [
+        [
+          {
+            "node": "Send a message to #onboarding-alerts channel in ClickUp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Client row in ALL CLIENTS": {
+      "main": [
+        []
+      ]
+    },
+    "Get HubSpot Deal Line Items": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Get Deal Line Items Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Deal Line Items Details": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a deal1": {
+      "main": [
+        [
+          {
+            "node": "Get HubSpot Deal Line Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Get Required Accesses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ListIDs to delete": {
+      "main": [
+        [
+          {
+            "node": "Delete unncessary lists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Required Accesses": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get a deal1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "PatkYLpG12i4uLZd"
+  },
+  "versionId": "f16e6672-c694-43cb-bceb-8c691063a446",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "78b130e80835490f5bd5c83cb9b055ec267ff7d6b4bda881c1f63079a535e891"
+  },
+  "id": "TaYjs2Bgb4Yce9IJ",
+  "tags": [
+    {
+      "updatedAt": "2026-05-15T13:08:07.852Z",
+      "createdAt": "2026-05-15T13:08:07.852Z",
+      "id": "nGW4jlDDIEf4lpII",
+      "name": "Secondary flow"
+    }
+  ]
+}
