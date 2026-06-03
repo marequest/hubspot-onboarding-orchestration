@@ -8,6 +8,8 @@
 
 ---
 
+<img width="1316" height="1009" alt="Screenshot 2026-06-01 at 13 07 16" src="https://github.com/user-attachments/assets/2f9b217b-c8e5-45d9-8bb7-d541466e0d93" />
+
 ## 🎯 The Problem
 
 A marketing agency closes a new client in HubSpot. Now somebody has to:
