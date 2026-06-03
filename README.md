@@ -34,62 +34,8 @@ Three n8n workflows that share state and chain into each other on a single trigg
 
 The whole sequence is event-driven: nobody clicks "run". The HubSpot stage change does everything.
 
-## 🏗️ Architecture
+<img width="2488" height="660" alt="Screenshot 2026-06-01 at 13 06 43" src="https://github.com/user-attachments/assets/3b3939e3-d621-48ff-a689-5a179970ce77" />
 
-```mermaid
-flowchart TB
-    classDef trigger fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#000
-    classDef integ   fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#000
-    classDef decide  fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#000
-    classDef store   fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#000
-    classDef human   fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#000
-
-    subgraph WF1 [WORKFLOW 1 — HubSpot Closed Won → Drive Folders]
-        HS([HubSpot webhook<br/>deal.propertyChange]):::trigger --> GUARD{propertyValue<br/>= closedwon?}:::decide
-        GUARD -->|no| STOP1[Drop event]:::store
-        GUARD -->|yes| DEAL[Get deal + line items<br/>+ contact + contact details]:::integ
-        DEAL --> PKG[Resolve packages →<br/>service categories]:::integ
-        PKG --> ROOT[Create client root<br/>folder in Drive]:::integ
-        ROOT --> STATIC[(workflow static data:<br/>rootFolderId)]:::store
-        STATIC --> TREE[Build conditional<br/>folder tree from packages]:::integ
-        TREE --> PARENTS[Create parent folders]:::integ
-        PARENTS --> CHILDREN[Create sub-folders<br/>under root]:::integ
-        DEAL --> QUOTE[Pull contract PDF<br/>from HubSpot Quotes]:::integ
-        QUOTE --> UPLOAD[Upload contract to<br/>Onboarding folder]:::integ
-        CHILDREN --> ALLCLIENTS[Create ALL CLIENTS<br/>row in ClickUp<br/>with full deal payload]:::integ
-        UPLOAD --> ALLCLIENTS
-        ALLCLIENTS --> HANDOFF([executeWorkflow<br/>executeOnce: true]):::trigger
-    end
-
-    subgraph WF2 [WORKFLOW 2 — Create Templated ClickUp Folder]
-        HANDOFF --> TPL[Create folder<br/>from ClickUp template]:::integ
-        TPL --> WAIT[Wait for template<br/>instantiation]:::integ
-        WAIT --> PKG2[Get packages<br/>from deal again]:::integ
-        PKG2 --> PRUNE[Delete unnecessary lists<br/>not bought by client]:::integ
-        PRUNE --> NOTIFY[Send to<br/>#onboarding-alerts]:::human
-    end
-
-    subgraph WF3 [WORKFLOW 3 — Client Bible: Form Submitted]
-        FORM([ClickUp form trigger<br/>Client Bible intake]):::trigger --> TASK[Get full task<br/>+ custom fields]:::integ
-        TASK --> HASID{HubSpot Deal ID<br/>filled?}:::decide
-        HASID -->|no| SIMPLE[Build simple doc<br/>ClickUp data only]:::integ
-        HASID -->|yes| HSGET[Get HubSpot deal<br/>amount, MRR, stage]:::integ
-
-        HSGET --> SRC1[deal → contacts → calls]:::integ
-        HSGET --> SRC2[deal → companies → calls]:::integ
-        HSGET --> SRC3[deal → calls<br/>direct]:::integ
-
-        SRC1 --> MERGE[Merge + dedupe<br/>call IDs]:::integ
-        SRC2 --> MERGE
-        SRC3 --> MERGE
-
-        MERGE --> CALLS[Get each call's<br/>title, AI summary, notes,<br/>recording URL]:::integ
-        CALLS --> SORT[Sort chronologically<br/>oldest first]:::integ
-        SORT --> DOC[Build Client Bible HTML:<br/>client header + deal +<br/>discovery + call history]:::integ
-        SIMPLE --> DRIVE
-        DOC --> DRIVE[Upload as native<br/>Google Doc to client folder]:::integ
-    end
-```
 
 ## 🧠 Engineering decisions worth highlighting
 
